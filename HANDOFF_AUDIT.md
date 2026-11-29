@@ -61,3 +61,8 @@ Paul 的要求：廠規換成 2027 v5 並可新增刪除編輯儲存、匯入匯
    - `training_autosync.js`：指紋基準在 `trbase`、首次備份在 `backup:training`（同一個 kv）。
    - 廠規 2027 不再是 ACTS 的 localStorage 工具（已從 `TOOLS` 與各外殼的 `TOOL_KEYS` 拿掉）。
    - localStorage 滿這件事會影響同網域所有平台（存檔可能靜靜失敗），還沒處理，要另外和 Paul 談清理。
+
+## 2026-11-29 /audit 指令給 AU: WRAP team
+- addon 加 `v4MenuText_()`；`/audit`、`/menu` 在任何有 ac_audit_bot 的群組回「現況＋同一份選單按鈕」（之前 /audit 交回原程式處理）。證書／缺失／培訓／接下來按鈕本來就回到按的那個群組。調整指令（/done /due /expiry /note）仍只限 AI Audit 主群組。
+- 只在 node 模擬測過；**還沒部署**：要在 Paul 的 Chrome 開 Apps Script 編輯器，照上面「更新方法」從 github.io 抓 addon＋engine 取代，建立新版本，再到 WRAP team 打 /audit 實測。
+- 培訓：HRA Portal「培訓計劃」、AC Audit、Admin OS、PSJHR 開的是同一頁（vrt_training_v1.html）同一個雲端，已雙向。Admin OS 的 Audit 區也是直接開 ac-audit 各頁，資料與照片同一份。
