@@ -373,6 +373,20 @@ function v4Help_() {
     '/note 文字 — 下一份報告最上面加一句 📌\n' +
     '也可以直接回覆 bot 或 @bot 問：「WRAP 證書什麼時候到期」「這個月培訓還差哪些」';
 }
+function v4MenuText_() {
+  var L = ['📂 <b>AC Audit 選單 Menu</b>｜' + v4Today_()];
+  try {
+    var F = v4Build_('week', v4Today_()).F, c = F.certs.list || [], cap = F.caps || {}, T = F.training || {}, up = (F.audits && F.audits.upcoming) || [];
+    var near = c.filter(function (x) { return x.days != null; }).sort(function (x, y) { return x.days - y.days; })[0];
+    L.push('🏅 證書 Certs <b>' + c.length + '</b>' + (near ? '｜最近到期 ' + ACR.esc(near.standard || near.name || '') + ' ' + near.expiryDate + '（' + near.days + ' 天）' : ''));
+    var open = (cap.list || []).filter(function (x) { return !x.closed; }).length;
+    L.push('🛠 缺失 Open CAP <b>' + open + '</b>' + (cap.overdue ? '｜🔴 逾期 ' + cap.overdue : '') + (cap.dueSoon ? '｜🟡 14 天內 ' + cap.dueSoon : ''));
+    if (T.mo && T.mo.plan) L.push('🎓 培訓 ' + T.month + ' 月 <b>' + T.mo.done + '/' + T.mo.plan + '</b>' + (T.mo.pct != null ? '（' + T.mo.pct + '%）' : '') + (T.overdue && T.overdue.length ? '｜沒上也沒補 ' + T.overdue.length : ''));
+    if (up.length) L.push('📅 接下來 Next：' + ACR.esc(up[0].what) + ' ' + up[0].date + '（' + up[0].days + ' 天）');
+  } catch (e) { L.push('（現況讀取失敗：' + ACR.esc(e.message) + '）'); }
+  L.push('', '按下面按鈕看明細；/audithelp 看全部指令。');
+  return L.join('\n');
+}
 function v4Who_(msg) { var f = (msg && msg.from) || {}; return String(f.first_name || f.username || f.id || '').slice(0, 30); }
 function v4Reply_(chatId, html) { return sendMessage_(chatId, html, v4Keyboard_()); }
 function v4HandleUpdate_(update) {
@@ -394,6 +408,8 @@ function v4HandleUpdate_(update) {
   if (text.charAt(0) === '/') {
     var parts = text.split(/[\s　]+/), cmd = parts[0].split('@')[0].toLowerCase(), arg = parts.slice(1), rest = text.slice(parts[0].length).trim();
     props.setProperty('AC_AUDIT_TG_LAST_IN', v4Fmt_(new Date(), 'yyyy-MM-dd HH:mm:ss') + ' ' + cmd + ' chat=' + chatId);
+    /* 2026-11-29 Paul：/audit 在任何有 bot 的群組（例：AU: WRAP team）都叫出 AI Audit 同一份選單＋現況 */
+    if (cmd === '/audit' || cmd === '/menu') { v4Reply_(chatId, v4MenuText_()); return true; }
     if (cmd === '/week' || cmd === '/weekly' || cmd === '/report') { v4SendReport_('week', /last|上週|上周/.test(rest) ? v4AddDays_(today, -7) : '', chatId, false, who); return true; }
     if (cmd === '/month' || cmd === '/monthly') {
       var anchor = '', mm = rest.match(/^(\d{1,2})$/), ym = rest.match(/^(\d{4})-(\d{1,2})$/);
