@@ -213,7 +213,7 @@ function setLang(l){LANG=l;try{localStorage.setItem('ac_audit_dash_lang',l)}catc
 /* English：畫面每次更新後，把新出現的中文字換成英文（資料原文不動）*/
 document.addEventListener('DOMContentLoaded',()=>{loadLaw();const b=document.getElementById('langBtn');if(b)b.textContent=LANG==='en'?'中文':'EN';if(LANG!=='en'||!window.ACR_EN)return;document.documentElement.lang='en';ACR_EN.apply(document.body);document.title=ACR_EN.tr(document.title);
   new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(n=>{if(n.nodeType===1)ACR_EN.apply(n);else if(n.nodeType===3&&/[\u4e00-\u9fff]/.test(n.nodeValue)&&n.parentNode&&!(n.parentNode.closest&&n.parentNode.closest('[data-raw],pre,textarea')))n.nodeValue=ACR_EN.tr(n.nodeValue)})})}).observe(document.body,{childList:true,subtree:true})});
-let DB={},TR={trainings:[],records:{}},HIST=[],F=null,KIND=localStorage.getItem('ac_audit_dash_kind')||'week',ANCHOR=null,LOADED=0,CAPF='open';
+let DB={},TR={trainings:[],records:{}},HIST=[],F=null,KIND=localStorage.getItem('ac_audit_dash_kind')||'month',ANCHOR=null,LOADED=0,CAPF='open';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const pad=n=>String(n).padStart(2,'0');
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
