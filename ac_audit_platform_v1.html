@@ -171,7 +171,7 @@ function start(){mo.observe(document.body,{childList:true,subtree:true,character
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 const o=window.setLang;if(typeof o==='function')window.setLang=function(l){o(l);run()};
 })();</script><!-- 2026-11-22 介面動效（外掛；拿掉這一行就恢復原樣）：懸停回饋／聚光燈／3D 傾斜／導覽列毛玻璃／回到頂部 -->
-<script src="assets/ux_motion.js?v=3" data-cards=".mod" data-nav=".top" data-skip="table,.tabs,nav" defer></script>
+<script src="assets/ux_motion.js?v=20261209.4" data-cards=".mod" data-nav=".top" data-skip="table,.tabs,nav" defer></script>
 <style id="vrt-home-standard-css">
 .vhs-bar{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:7px;border:1px solid #8b9db5;border-radius:10px;background:#17283d;color:#edf6ff;position:relative}
 .vhs-bar button,.vhs-bar select{font:600 12px/1.3 system-ui!important;min-height:32px;padding:5px 8px!important;border:1px solid #9dafc4!important;border-radius:7px!important;background:#eef4fb!important;color:#1b3049!important;cursor:pointer;box-shadow:none!important}
@@ -278,7 +278,7 @@ let p=load(),pref={},language='',box=null,svg=null,branches=[],centerNode=null,r
 const rm=matchMedia('(prefers-reduced-motion: reduce)'),ns='http://www.w3.org/2000/svg';
 function lang(){try{if(id==='sec')return w.SEC?.lang?.()||H.lang||'zh';let l=localStorage.getItem(cfg.lang)||H.lang||'zh';return l.startsWith('en')?'en':l.startsWith('km')?'km':'zh'}catch(_){return 'zh'}}
 const T=(z,e,k)=>language==='en'?e:language==='km'?k:z,B=(z,e,k)=>T(z,e,k);
-function getPref(){let x=read(cfg.key);return {on:x.on!==false,speed:[.15,.2,.25,.35,.5,.75,1,1.5,2].includes(x.speed)?x.speed:.25,depth:[0,1,2,3].includes(x.depth)?x.depth:3,mode:['loop','ambient','static'].includes(x.mode)?x.mode:'loop',seconds:[5,10,15,20,30,45,60,120].includes(x.seconds)?x.seconds:10}}
+function getPref(){if(id==='audit'){try{const k=cfg.key,m=k+'_pause_20261209';if(!localStorage.getItem(m)){const q=read(k);q.on=false;localStorage.setItem(k,JSON.stringify(q));localStorage.setItem(m,'1')}}catch(_){}}let x=read(cfg.key);return {on:x.on===true,speed:[.15,.2,.25,.35,.5,.75,1,1.5,2].includes(x.speed)?x.speed:.25,depth:[0,1,2,3].includes(x.depth)?x.depth:3,mode:['loop','ambient','static'].includes(x.mode)?x.mode:'loop',seconds:[5,10,15,20,30,45,60,120].includes(x.seconds)?x.seconds:10}}
 const locked=()=>H.classList.contains('hrpay-locked'),active=()=>pref.on&&p.motion!=='static'&&!rm.matches&&!d.hidden&&!locked()&&!curtainClosed;
 const st=d.createElement('style');st.textContent=`
 .vfh{box-sizing:border-box;margin:10px 0 12px;padding:10px;border:1.5px solid #7994b1;border-radius:14px;background:radial-gradient(ellipse at 50% 46%,#25476a,#111e33 78%)!important;color:#edf7ff!important;overflow:hidden}
