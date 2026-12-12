@@ -398,6 +398,14 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
         <button class="btn btn-p" onclick="openRecord()">＋ <span data-i18n="btn.add.record">新增記錄</span></button>
       </div>
     </div>
+    <div class="tbr" id="trf-bar" style="gap:6px;flex-wrap:wrap;justify-content:flex-start">
+      <select id="trf-dept" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部部門 All Dept</option></select>
+      <select id="trf-trainer" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部講師 All Trainer</option></select>
+      <select id="trf-part" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部對象 All Participant</option></select>
+      <select id="trf-type" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部類型 All Type</option><option value="internal">內訓 Internal</option><option value="external">外訓 External</option></select>
+      <select id="trf-cat" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部分類 All Category</option></select>
+      <span id="trf-count" style="font-size:11px;color:var(--muted);margin-left:auto"></span>
+    </div>
     <div style="overflow-x:auto;border-radius:var(--r);box-shadow:var(--sh)">
       <table class="rtbl"><thead id="rhd"></thead><tbody id="rbd"></tbody></table>
     </div>
@@ -1402,8 +1410,23 @@ function matchSubj(subject,tr){
          tr.nameEN.toLowerCase().includes(s.slice(0,12))||
          tr.nameZH.includes(s.slice(0,4));
 }
+/* Record filters (D37): same category OR, across categories AND; nothing chosen = no limit.
+   Type and category come from the matching plan item; records with no plan match have neither. */
+const trfEsc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function trfVals(id){const e=document.getElementById(id);return e?[...e.selectedOptions].map(o=>o.value).filter(Boolean):[];}
+function trfPlan(r){return (S.trainings||[]).find(t=>t.nameZH===r.subject||(t.nameEN&&t.nameEN===r.subject))||null;}
+function trfFill(id,vals,lab){const e=document.getElementById(id);if(!e)return;const keep=trfVals(id),head=e.options[0]?e.options[0].outerHTML:'';
+  e.innerHTML=head+vals.map(v=>`<option value="${trfEsc(v)}">${trfEsc(lab?lab(v):v)}</option>`).join('');[...e.options].forEach(o=>{o.selected=!!o.value&&keep.includes(o.value)});if(e._vrtMfRepaint)e._vrtMfRepaint();}
+function trfRefill(all){const u=a=>[...new Set(a.filter(Boolean))].sort();
+  trfFill('trf-dept',u(all.map(r=>r.dept)));trfFill('trf-trainer',u(all.map(r=>r.trainer)));trfFill('trf-part',u(all.map(r=>r.participant)));
+  trfFill('trf-cat',u(all.map(r=>(trfPlan(r)||{}).category)),v=>typeof catN==='function'?catN(v):v);}
+function trfApply(all){const d=trfVals('trf-dept'),t=trfVals('trf-trainer'),p=trfVals('trf-part'),ty=trfVals('trf-type'),c=trfVals('trf-cat');
+  const ok=(l,v)=>!l.length||l.includes(v);
+  return all.filter(r=>{const pl=trfPlan(r)||{};return ok(d,r.dept)&&ok(t,r.trainer)&&ok(p,r.participant)&&ok(ty,pl.type||'internal')&&ok(c,pl.category);});}
 function renderRecords(){
-  const M=months(),m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,recs=S.records[key]||[];
+  const M=months(),m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,allRecs=S.records[key]||[];
+  trfRefill(allRecs);const recs=trfApply(allRecs);
+  {const cEl=document.getElementById('trf-count');if(cEl)cEl.textContent=recs.length===allRecs.length?(allRecs.length?allRecs.length+(LANG!=='zh'?' records':' 筆'):''):(LANG!=='zh'?`${recs.length} of ${allRecs.length}`:`${recs.length} / ${allRecs.length} 筆`);}
   const mttl=LANG==='zh'?`${M[m-1]} 培訓記錄`:LANG!=='zh'?`${MONTHS_EN[m-1]} Training Records`:`${M[m-1]} កំណត់ត្រា`;
   document.getElementById('month-ttl').textContent=mttl;
   document.getElementById('ph-monthly-h').textContent=mttl;
@@ -1426,6 +1449,7 @@ function renderRecords(){
   const bd=document.getElementById('rbd');
   const emp=document.getElementById('r-empty');
   document.getElementById('r-empty-msg').textContent=LANG!=='zh'?'No training records for this month.':'本月尚無培訓記錄';
+  if(allRecs.length&&!recs.length){emp.style.display='none';bd.innerHTML=`<tr><td colspan="13" style="text-align:center;padding:18px;color:var(--muted)">${LANG!=='zh'?'No record matches the filters.':'沒有符合篩選的記錄'}</td></tr>`;return;}
   if(!recs.length){
     bd.innerHTML='';
     emp.style.display='block';
@@ -2243,7 +2267,7 @@ function exportMatrix(){
   csvDown([h,...rows],'VRT_Training_Matrix_2026.csv');toast(str('toast.exported'),'ok');
 }
 function exportMonthly(){
-  const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,recs=S.records[key]||[];
+  const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,recs=trfApply(S.records[key]||[]);
   const h=['No.','Subject','Dept.','Trainer','Date','Time','Duration','Participant','Attendees','Absences','Rate%','Remarks'];
   const rows=recs.map((r,i)=>{const rate=r.attendees>0?Math.round(((r.attendees-(r.absences||0))/r.attendees)*100):100;return[i+1,r.subject,r.dept,r.trainer,r.date,r.time,r.duration,r.participant,r.attendees,r.absences||0,rate+'%',r.remarks];});
   csvDown([h,...rows],`VRT_Records_${VY()}-${String(m).padStart(2,'0')}.csv`);toast(str('toast.exported'),'ok');
@@ -3237,5 +3261,6 @@ setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
 })();
 </script>
 <script src="https://saintdou-weng.github.io/ac-hra-portal/shared/row-keynote.js?v=44" defer></script>
+<script src="../ac-ga-exp/shared/vrt-multi-filter.js?v=20261212.d58c"></script><script>VRTMulti.auto();</script>
 </body>
 </html>
