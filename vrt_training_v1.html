@@ -312,7 +312,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 <div class="ph" id="ph"><h2 id="ph-h2">VRT 人資培訓計劃</h2><p id="ph-p">VRT Vantage River Textiles 2026</p></div>
 
 <!-- HEADER -->
-<div class="hdr">
+<div class="hdr" data-training-header>
   <div class="logo">VRT</div>
   <div class="hdr-info">
     <a href="vrt_prod_training_v1.html" style="font-size:11px;margin-right:8px;color:var(--accent)">🏭 生產／驗廠培訓 →</a><a href="vrt_external_v1.html?from=hr" style="font-size:11px;margin-right:8px;color:var(--accent)">🤝 外部培訓・政府查驗 →</a><div class="hdr-title" id="ht">VRT 人資培訓計劃系統</div>
@@ -373,7 +373,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
     <span style="display:flex;align-items:center;gap:4px"><span class="sc-cell s4">✕</span><span data-i18n="legend.cancel">取消</span></span>
     <span style="color:var(--muted);font-size:10px" data-i18n="legend.hint">點擊月份格切換狀態</span>
   </div>
-  <div class="tbl-wrap"><table class="mtbl"><thead id="mhd"></thead><tbody id="mbd"></tbody></table></div>
+  <div class="tbl-wrap"><table class="mtbl" data-kn-no-employee><thead id="mhd"></thead><tbody id="mbd"></tbody></table></div>
 </div>
 
 <!-- ===== MONTHLY ===== -->
@@ -398,7 +398,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
         <button class="btn btn-p" onclick="openRecord()">＋ <span data-i18n="btn.add.record">新增記錄</span></button>
       </div>
     </div>
-    <div class="tbr" id="trf-bar" style="gap:6px;flex-wrap:wrap;justify-content:flex-start">
+    <section id="tr-emp-all" hidden style="margin:8px 0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface)"></section><div class="tbr" id="trf-bar" style="gap:6px;flex-wrap:wrap;justify-content:flex-start">
       <select id="trf-dept" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部部門 All Dept</option></select>
       <select id="trf-trainer" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部講師 All Trainer</option></select>
       <select id="trf-part" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部對象 All Participant</option></select>
@@ -407,7 +407,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
       <label style="display:flex;align-items:center;gap:4px">工號 / Employee ID <input id="tr-emp-filter" type="search" style="width:100px" placeholder="ID" onchange="trEmpFilter(this.value)"></label><span id="trf-count" style="font-size:11px;color:var(--muted);margin-left:auto"></span>
     </div>
     <div style="overflow-x:auto;border-radius:var(--r);box-shadow:var(--sh)">
-      <table class="rtbl"><thead id="rhd"></thead><tbody id="rbd"></tbody></table>
+      <table class="rtbl" data-kn-no-employee><thead id="rhd"></thead><tbody id="rbd"></tbody></table>
     </div>
     <div id="r-empty" style="display:none;text-align:center;padding:36px;color:var(--muted)">
       <div style="font-size:28px;margin-bottom:6px">📝</div><div id="r-empty-msg">本月尚無培訓記錄</div>
@@ -1424,6 +1424,7 @@ function trfApply(all){const d=trfVals('trf-dept'),t=trfVals('trf-trainer'),p=tr
   const ok=(l,v)=>!l.length||l.includes(v);
   return all.filter(r=>{const pl=trfPlan(r)||{};return trEmpMatch(r,TR_EMP_FILTER)&&ok(d,r.dept)&&ok(t,r.trainer)&&ok(p,r.participant)&&ok(ty,pl.type||'internal')&&ok(c,pl.category);});}
 function renderRecords(){
+  trRenderEmployeeHistory();
   const M=months(),m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,allRecs=S.records[key]||[];
   trfRefill(allRecs);const fi=document.getElementById('tr-emp-filter');if(fi&&document.activeElement!==fi)fi.value=TR_EMP_FILTER;const recs=trfApply(allRecs);
   {const cEl=document.getElementById('trf-count');if(cEl)cEl.textContent=recs.length===allRecs.length?(allRecs.length?allRecs.length+(LANG!=='zh'?' records':' 筆'):''):(LANG!=='zh'?`${recs.length} of ${allRecs.length}`:`${recs.length} / ${allRecs.length} 筆`);}
@@ -1821,6 +1822,27 @@ function trEmpNotes(v){return String(v??'').replace(/(?:^|\n)\[VRT_ATTENDEE_IDS:
 function trEmpPack(notes,ids){const s=trEmpNotes(notes);return s+(ids.length?(s?'\n':'')+'[VRT_ATTENDEE_IDS:'+ids.join(',')+']':'')}
 function trEmpMatch(r,id){return !id||trEmpIds(r).includes(id)}
 let TR_EMP_FILTER=trEmpNorm(new URLSearchParams(location.search).get('emp'));
+/* Employee view spans all years; only explicit verified IDs are accepted. No course or sign-in serial number is an employee ID. */
+window.acKeynoteNoEmployee=true;
+function trEmpHistory(records,id){
+ const matches=[];let total=0,unlinked=0;
+ for(const [month,arr] of Object.entries(records||{})){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!Array.isArray(arr))continue;
+ for(const r of arr){if(!r||r._deleted)continue;total++;const ids=trEmpIds(r);if(!ids.length)unlinked++;if(ids.includes(id))matches.push({month,r});}}
+ matches.sort((a,b)=>String(b.r.date||b.month).localeCompare(String(a.r.date||a.month)));
+ return {matches,total,unlinked};
+}
+function trRenderEmployeeHistory(){
+ const box=document.getElementById('tr-emp-all');if(!box)return;box.hidden=!TR_EMP_FILTER;box.replaceChildren();if(!TR_EMP_FILTER)return;
+ const zh=LANG==='zh',info=trEmpHistory(S.records,TR_EMP_FILTER);
+ const el=(tag,txt)=>{const x=document.createElement(tag);x.textContent=txt;return x};
+ const head=el('strong',(zh?'個人培訓紀錄（全部年月）':'Employee training history (all years)')+' · '+TR_EMP_FILTER+' · '+info.matches.length);box.append(head);
+ const p=el('p',zh?'尚未登錄參訓工號的歷史課程：'+info.unlinked+' / '+info.total+' 場。未配對不代表未參訓。':info.unlinked+' / '+info.total+' sessions lack verified attendee IDs. Unmatched does not mean absent.');p.style.cssText='font-size:12px;margin:8px 0;color:var(--txt2)';box.append(p);
+ const clear=el('button',zh?'清除工號／查看全部課程':'Clear ID / All courses');clear.className='btn btn-sm';clear.onclick=()=>{TR_EMP_FILTER='';const f=document.getElementById('tr-emp-filter');if(f)f.value='';renderRecords()};box.append(clear);
+ if(!info.matches.length){box.append(el('p',zh?'目前沒有與此工號確認配對的紀錄。請核對原始簽到表，在正式課程的參訓工號欄補登；不使用序號推定。':'No verified records for this ID yet. Check the signed roster and add confirmed IDs to the course; serial numbers are not IDs.'));return}
+ const list=el('div','');list.style.cssText='display:grid;gap:6px;margin-top:10px';
+ for(const {month,r} of info.matches){const b=el('button',[r.date||month,r.subject||'—',r.trainer||''].filter(Boolean).join(' · '));b.className='btn';b.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:38px';b.onclick=()=>{window.__VY=+month.slice(0,4);S.month=+month.slice(5,7);goTab('monthly');goSubTab('records');if(r.id!=null)openRecord(r.id);};list.append(b)}box.append(list);
+}
+
 function trEmpFilter(v){const t=String(v||'').trim();if(t&&!trEmpNorm(t)){toast('Invalid employee ID / 無效工號','warn');return}TR_EMP_FILTER=trEmpNorm(t);renderRecords()}
 function trEmpPreview(){const el=document.getElementById('r-emp-preview');try{const ids=trEmpParse(gv('r-emp-ids'));el.textContent=(LANG==='zh'?'已列工號：':'Verified ID entries: ')+ids.length+' / '+(LANG==='zh'?'請依簽到名單確認':'Check against attendance evidence');el.style.color=''}catch(e){el.textContent=e.message;el.style.color='#dc2626'}}
 async function trEmpImport(input){const file=input.files?.[0];input.value='';if(!file)return;try{
@@ -2984,7 +3006,7 @@ document.getElementById('hs').textContent=`Vantage River Textiles · ${CURRENT_Y
 document.title=`VRT 人資培訓計劃系統 ${CURRENT_YEAR}`;
 renderMatrix();
 renderPills();
-if(TR_EMP_FILTER){const mo=new Date().getMonth()+1;const keys=Object.keys(S.records||{}).filter(k=>(S.records[k]||[]).some(r=>trEmpMatch(r,TR_EMP_FILTER))).sort();const req=new URLSearchParams(location.search).get('month');const key=/^\d{4}-(0[1-9]|1[0-2])$/.test(req||'')?req:keys[keys.length-1];if(key){window.__VY=+key.slice(0,4);S.month=+key.slice(5,7);}else S.month=mo;goTab('monthly');goSubTab('records');}
+if(TR_EMP_FILTER){const req=new URLSearchParams(location.search).get('month'),hist=trEmpHistory(S.records,TR_EMP_FILTER),key=/^\d{4}-(0[1-9]|1[0-2])$/.test(req||'')?req:hist.matches[0]?.month;if(key){window.__VY=+key.slice(0,4);S.month=+key.slice(5,7);}else{S.month=new Date().getMonth()+1;}goTab('monthly');goSubTab('records');}
 // Update year input to suggest next year
 const _nyInp=document.getElementById('new-year-inp');
 if(_nyInp) _nyInp.value=CURRENT_YEAR+1;
@@ -3282,8 +3304,22 @@ setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
  window.renderActive=renderActive=function(){if(S.tab==='yearcmp')return renderYearCmp();return _ra.apply(this,arguments)};
 })();
 </script>
-<script src="https://saintdou-weng.github.io/ac-hra-portal/shared/row-keynote.js?v=44" defer></script>
+<script src="https://saintdou-weng.github.io/ac-hra-portal/shared/row-keynote.js?v=20261213.training1" defer></script>
 <script src="../ac-ga-exp/shared/vrt-multi-filter.js?v=20261212.done1"></script><script>VRTMulti.auto();</script>
 <script src="https://saintdou-weng.github.io/ac-admin/shared/vrt-section-fold-v1.js?v=20261212.3" defer></script>
-</body>
+<style id="training-mobile-header-fix">
+@media(max-width:700px){
+.hdr[data-training-header]{height:auto!important;min-height:0!important;padding:6px 10px!important;display:grid!important;grid-template-columns:34px minmax(0,1fr) auto!important;gap:5px 8px!important;align-items:center!important;overflow:hidden!important}
+.hdr[data-training-header] .hdr-info{min-width:0;grid-column:2/-1;grid-row:1;line-height:1.2}
+.hdr[data-training-header] .logo{grid-row:1;grid-column:1}
+.hdr[data-training-header] .hdr-info a{display:inline-block;font-size:10px!important;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:anywhere;margin-bottom:2px}
+.hdr[data-training-header] .hdr-title{font-size:12px!important;white-space:normal!important;word-break:normal!important}
+.hdr[data-training-header] .hdr-sub{display:none}
+.hdr[data-training-header] .hdr-sp{display:none}
+.hdr[data-training-header] .sync-badge{grid-row:2;grid-column:1/3;min-width:0;max-width:100%;width:max-content!important;padding:3px 7px!important;white-space:nowrap;overflow:hidden}
+.hdr[data-training-header] .sync-time{font-size:9px!important}
+.hdr[data-training-header] .lang-grp{grid-row:2;grid-column:3;display:flex;flex-wrap:nowrap;gap:3px;min-width:0}
+.hdr[data-training-header] .lb{white-space:nowrap!important;min-width:0!important;padding:4px 6px!important}
+}
+</style></body>
 </html>
