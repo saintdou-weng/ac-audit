@@ -391,7 +391,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
       <span style="font-size:14px;font-weight:700" id="month-ttl">1月 培訓記錄</span>
       <div class="tbr-r">
         <button class="btn" onclick="openImport('monthly')">⬆ <span data-i18n="btn.import">匯入</span></button>
-        <button class="btn" onclick="exportMonthly()">⬇ <span data-i18n="btn.export">匯出 CSV</span></button>
+        <button class="btn" onclick="exportMonthly()">⬇ <span data-i18n="btn.export">匯出 CSV</span></button><button class="btn" onclick="exportMonthly(true)">⬇ Excel</button>
         <button class="btn" onclick="doPrint('monthly')">🖨 <span data-i18n="btn.print">列印</span></button>
         <button class="btn" onclick="sendTgSummary()" id="btn-tg-sum">📤 <span data-i18n="btn.send.tg">發送摘要到 Telegram</span></button>
         <button class="btn" onclick="trSmartImport()" title="PDF／照片／PPT／Word／ZIP／Excel 一次丟進來，自動對到月份與課程">🧠 智慧匯入</button>
@@ -2287,11 +2287,11 @@ function exportMatrix(){
   const rows=S.trainings.map((tr,i)=>[i+1,tr.category,tr.nameZH,tr.nameEN,tr.trainer,tr.hours,tr.traineeEN,tr.frequency,...MK.map(m=>status()[tr.months[m]||0]),tr.remarks]);
   csvDown([h,...rows],'VRT_Training_Matrix_2026.csv');toast(str('toast.exported'),'ok');
 }
-function exportMonthly(){
+function exportMonthly(asExcel=false){
   const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,recs=trfApply(S.records[key]||[]);
   const h=['No.','Subject','Dept.','Trainer','Date','Time','Duration','Participant','Attendees','Absences','Rate%','Remarks','Employee IDs'];
   const rows=recs.map((r,i)=>{const rate=r.attendees>0?Math.round(((r.attendees-(r.absences||0))/r.attendees)*100):100;return[i+1,r.subject,r.dept,r.trainer,r.date,r.time,r.duration,r.participant,r.attendees,r.absences||0,rate+'%',trEmpNotes(r.remarks),trEmpIds(r).join(', ')];});
-  csvDown([h,...rows],`VRT_Records_${VY()}-${String(m).padStart(2,'0')}.csv`);toast(str('toast.exported'),'ok');
+  if(asExcel){if(!window.XLSX){toast('Excel library unavailable','err');return;}const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([h,...rows]);ws['!cols']=h.map((x,i)=>({wch:i===1?45:i===11||i===12?40:17}));XLSX.utils.book_append_sheet(wb,ws,'Training');XLSX.writeFile(wb,`VRT_Records_${VY()}-${String(m).padStart(2,'0')}.xlsx`);}else csvDown([h,...rows],`VRT_Records_${VY()}-${String(m).padStart(2,'0')}.csv`);toast(str('toast.exported'),'ok');
 }
 function csvDown(rows,fn){
   const BOM='\uFEFF',csv=BOM+rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
@@ -2984,7 +2984,7 @@ document.getElementById('hs').textContent=`Vantage River Textiles · ${CURRENT_Y
 document.title=`VRT 人資培訓計劃系統 ${CURRENT_YEAR}`;
 renderMatrix();
 renderPills();
-if(TR_EMP_FILTER){const mo=new Date().getMonth()+1;const keys=Object.keys(S.records||{}).filter(k=>(S.records[k]||[]).some(r=>trEmpMatch(r,TR_EMP_FILTER))).sort();const key=keys[keys.length-1];if(key){window.__VY=+key.slice(0,4);S.month=+key.slice(5,7);}else S.month=mo;goTab('monthly');goSubTab('records');}
+if(TR_EMP_FILTER){const mo=new Date().getMonth()+1;const keys=Object.keys(S.records||{}).filter(k=>(S.records[k]||[]).some(r=>trEmpMatch(r,TR_EMP_FILTER))).sort();const req=new URLSearchParams(location.search).get('month');const key=/^\d{4}-(0[1-9]|1[0-2])$/.test(req||'')?req:keys[keys.length-1];if(key){window.__VY=+key.slice(0,4);S.month=+key.slice(5,7);}else S.month=mo;goTab('monthly');goSubTab('records');}
 // Update year input to suggest next year
 const _nyInp=document.getElementById('new-year-inp');
 if(_nyInp) _nyInp.value=CURRENT_YEAR+1;
@@ -3031,7 +3031,7 @@ if(_nyInp) _nyInp.value=CURRENT_YEAR+1;
   window.acKeynoteTop=function(row,table){
     var tb=row.parentElement&&row.parentElement.id;
     if(tb==='rbd'){   /* 月培訓記錄 */
-      var r=((S.records||{})[VY()+'-'+String(S.month).padStart(2,'0')]||[])[row.sectionRowIndex];if(!r)return '';
+      var r=trfApply((S.records||{})[VY()+'-'+String(S.month).padStart(2,'0')]||[])[row.sectionRowIndex];if(!r)return '';
       var att=+r.attendees||0,abs=+r.absences||0,rate=att>0?Math.round((att-abs)/att*100):100,col=rate<80?'#ef4444':rate<90?'#f59e0b':'#22c55e';
       return '<div class="tk-sec"><div class="tk-rate"><div class="tk-ring" style="background:conic-gradient('+col+' '+rate*3.6+'deg,#e2e8f0 0)"><span style="color:'+col+'">'+rate+'%</span></div><div style="font-size:13px;line-height:1.7"><b style="font-size:15px">'+E(r.subject||'')+'</b><br>📅 '+E(r.date||'—')+(r.time?' · 🕐 '+E(r.time):'')+(r.duration?' · ⏱ '+E(r.duration):'')+'<br>👥 '+L('應到','Expected')+' <b>'+att+'</b> · ✅ '+L('實到','Present')+' <b>'+(att-abs)+'</b> · ❌ '+L('缺席','Absent')+' <b>'+abs+'</b></div></div></div>'+evidenceHtml(r.evidence);
     }
@@ -3050,7 +3050,7 @@ if(_nyInp) _nyInp.value=CURRENT_YEAR+1;
   window.acKeynoteLabel=function(row){
     var tb=row.parentElement&&row.parentElement.id;
     if(tb==='mbd'){var list=S.trainings.filter(function(t){return S.mFilt==='All'||t.category===S.mFilt;}),tr=list[row.sectionRowIndex];return tr?(row.sectionRowIndex+1)+'. '+(name(tr)||tr.nameZH||''):'';}
-    if(tb==='rbd'){var r=((S.records||{})[VY()+'-'+String(S.month).padStart(2,'0')]||[])[row.sectionRowIndex];return r?(row.sectionRowIndex+1)+'. '+String(r.date||'').slice(5)+' '+(r.dept||r.subject||''):'';}
+    if(tb==='rbd'){var r=trfApply((S.records||{})[VY()+'-'+String(S.month).padStart(2,'0')]||[])[row.sectionRowIndex];return r?(row.sectionRowIndex+1)+'. '+String(r.date||'').slice(5)+' '+(r.dept||r.subject||''):'';}
     return '';
   };
   window.acKeynoteExtra=function(row){
