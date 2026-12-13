@@ -404,7 +404,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
       <select id="trf-part" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部對象 All Participant</option></select>
       <select id="trf-type" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部類型 All Type</option><option value="internal">內訓 Internal</option><option value="external">外訓 External</option></select>
       <select id="trf-cat" multiple data-vrt-multi aria-label="多選 / Multi-select" onchange="renderRecords()"><option value="">全部分類 All Category</option></select>
-      <span id="trf-count" style="font-size:11px;color:var(--muted);margin-left:auto"></span>
+      <label style="display:flex;align-items:center;gap:4px">工號 / Employee ID <input id="tr-emp-filter" type="search" style="width:100px" placeholder="ID" onchange="trEmpFilter(this.value)"></label><span id="trf-count" style="font-size:11px;color:var(--muted);margin-left:auto"></span>
     </div>
     <div style="overflow-x:auto;border-radius:var(--r);box-shadow:var(--sh)">
       <table class="rtbl"><thead id="rhd"></thead><tbody id="rbd"></tbody></table>
@@ -679,7 +679,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
         <div class="fg"><label data-i18n="mr.att">參訓人數</label><input type="number" id="r-att" min="0" value="0" oninput="calcRate()"></div>
         <div class="fg"><label data-i18n="mr.abs">缺席人數</label><input type="number" id="r-abs" min="0" value="0" oninput="calcRate()"></div>
         <div class="fg full" id="rate-preview" style="font-size:11px;color:var(--txt2);padding:4px 0;display:none"></div>
-        <div class="fg full"><label data-i18n="mr.rem">備註</label><textarea id="r-rem" rows="2" data-i18n-ph="mr.rem.ph" placeholder="備註說明..."></textarea></div>
+        <div class="fg full"><label>參訓工號 / Verified attendee IDs / លេខបុគ្គលិក</label><textarea id="r-emp-ids" rows="3" placeholder="6046, 6041 …" oninput="trEmpPreview()"></textarea><div id="r-emp-preview" style="font-size:11px;margin:4px 0"></div><button class="btn btn-sm" type="button" onclick="document.getElementById('r-emp-file').click()">📥 Excel / CSV 工號名單</button><input type="file" id="r-emp-file" accept=".xlsx,.xls,.csv" hidden onchange="trEmpImport(this)"><small>只填確認實際參訓的工號；部分名單可先留存。 Only confirmed attendees; partial lists allowed.</small></div><div class="fg full"><label data-i18n="mr.rem">備註</label><textarea id="r-rem" rows="2" data-i18n-ph="mr.rem.ph" placeholder="備註說明..."></textarea></div>
         <div class="fg full"><label>📷 證據 / Evidence（照片/拍照/PDF/Word/Excel/PowerPoint → Google Drive）</label>
           <div style="display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 7px">
             <button type="button" class="btn btn-sm" onclick="document.getElementById('r-evi-camera').click()">📷 拍照</button>
@@ -1422,10 +1422,10 @@ function trfRefill(all){const u=a=>[...new Set(a.filter(Boolean))].sort();
   trfFill('trf-cat',u(all.map(r=>(trfPlan(r)||{}).category)),v=>typeof catN==='function'?catN(v):v);}
 function trfApply(all){const d=trfVals('trf-dept'),t=trfVals('trf-trainer'),p=trfVals('trf-part'),ty=trfVals('trf-type'),c=trfVals('trf-cat');
   const ok=(l,v)=>!l.length||l.includes(v);
-  return all.filter(r=>{const pl=trfPlan(r)||{};return ok(d,r.dept)&&ok(t,r.trainer)&&ok(p,r.participant)&&ok(ty,pl.type||'internal')&&ok(c,pl.category);});}
+  return all.filter(r=>{const pl=trfPlan(r)||{};return trEmpMatch(r,TR_EMP_FILTER)&&ok(d,r.dept)&&ok(t,r.trainer)&&ok(p,r.participant)&&ok(ty,pl.type||'internal')&&ok(c,pl.category);});}
 function renderRecords(){
   const M=months(),m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,allRecs=S.records[key]||[];
-  trfRefill(allRecs);const recs=trfApply(allRecs);
+  trfRefill(allRecs);const fi=document.getElementById('tr-emp-filter');if(fi&&document.activeElement!==fi)fi.value=TR_EMP_FILTER;const recs=trfApply(allRecs);
   {const cEl=document.getElementById('trf-count');if(cEl)cEl.textContent=recs.length===allRecs.length?(allRecs.length?allRecs.length+(LANG!=='zh'?' records':' 筆'):''):(LANG!=='zh'?`${recs.length} of ${allRecs.length}`:`${recs.length} / ${allRecs.length} 筆`);}
   const mttl=LANG==='zh'?`${M[m-1]} 培訓記錄`:LANG!=='zh'?`${MONTHS_EN[m-1]} Training Records`:`${M[m-1]} កំណត់ត្រា`;
   document.getElementById('month-ttl').textContent=mttl;
@@ -1486,7 +1486,7 @@ function renderRecords(){
       <td style="text-align:center;font-weight:700">${att}</td>
       <td style="text-align:center;color:var(--sc)">${abs}</td>
       <td style="text-align:center"><span class="${cls}">${rate}%</span></td>
-      <td style="font-size:11px;color:var(--muted)">${r.remarks||''}${(r.evidence&&r.evidence.length)?(window.trPhotoStrip?trPhotoStrip(r):'<div style="color:var(--accent);margin-top:3px">📎 '+r.evidence.length+'</div>'):''}</td>
+      <td style="font-size:11px;color:var(--muted)">${trfEsc(trEmpNotes(r.remarks))}${trEmpIds(r).length?`<div style="color:var(--txt2)">ID: ${trfEsc(trEmpIds(r).join(', '))}</div>`:''}${(r.evidence&&r.evidence.length)?(window.trPhotoStrip?trPhotoStrip(r):'<div style="color:var(--accent);margin-top:3px">📎 '+r.evidence.length+'</div>'):''}</td>
       <td>
         <button class="btn btn-sm" onclick="openRecord('${r.id}')">✏</button>
         <button class="btn btn-sm btn-d" onclick="doDelete('rc','${r.id}')">🗑</button>
@@ -1760,7 +1760,7 @@ function handleMarkDone(){}
 //  MODALS
 // =====================================================
 function openOv(id){document.getElementById(id).classList.add('on');}
-function closeOv(id){document.getElementById(id).classList.remove('on');}
+function closeOv(id){document.getElementById(id).classList.remove('on');if(id==='ov-rec')S.editR=null;}
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOv(o.id);}));
 
 // --- TRAINING ---
@@ -1813,6 +1813,26 @@ function saveTraining(){
 }
 
 // --- RECORD ---
+/* Individual attendance: explicit verified employee numbers only. The existing cloud Remarks field round-trips this tagged list without a schema migration. */
+function trEmpNorm(v){const s=String(v??'').trim();return /^\d+$/.test(s)?s.replace(/^0+(?=\d)/,''):''}
+function trEmpParse(v){const chunks=String(v??'').trim().split(/[\s,;，；、]+/).filter(Boolean);const bad=chunks.filter(x=>!trEmpNorm(x));if(bad.length)throw Error('Invalid employee ID / 無效工號: '+bad.slice(0,5).join(', '));return [...new Set(chunks.map(trEmpNorm))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))}
+function trEmpIds(r){const m=String(r?.remarks||'').match(/(?:^|\n)\[VRT_ATTENDEE_IDS:([0-9,]+)\](?=\n|$)/g)||[];return [...new Set(m.flatMap(v=>trEmpParse(v.slice(v.indexOf(':')+1,-1))))]}
+function trEmpNotes(v){return String(v??'').replace(/(?:^|\n)\[VRT_ATTENDEE_IDS:[0-9,]+\](?=\n|$)/g,'').trim()}
+function trEmpPack(notes,ids){const s=trEmpNotes(notes);return s+(ids.length?(s?'\n':'')+'[VRT_ATTENDEE_IDS:'+ids.join(',')+']':'')}
+function trEmpMatch(r,id){return !id||trEmpIds(r).includes(id)}
+let TR_EMP_FILTER=trEmpNorm(new URLSearchParams(location.search).get('emp'));
+function trEmpFilter(v){const t=String(v||'').trim();if(t&&!trEmpNorm(t)){toast('Invalid employee ID / 無效工號','warn');return}TR_EMP_FILTER=trEmpNorm(t);renderRecords()}
+function trEmpPreview(){const el=document.getElementById('r-emp-preview');try{const ids=trEmpParse(gv('r-emp-ids'));el.textContent=(LANG==='zh'?'已列工號：':'Verified ID entries: ')+ids.length+' / '+(LANG==='zh'?'請依簽到名單確認':'Check against attendance evidence');el.style.color=''}catch(e){el.textContent=e.message;el.style.color='#dc2626'}}
+async function trEmpImport(input){const file=input.files?.[0];input.value='';if(!file)return;try{
+ if(!window.XLSX)throw Error('Excel library unavailable');
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ids=[];let headers=0;
+ for(const name of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false});const hi=a.findIndex(r=>r.some(x=>/^(employee\s*(id|no\.?|number)|emp[\s_.-]*(id|no\.?)|工號|員工工號|員工編號|លេខបុគ្គលិក)$/i.test(String(x).trim())));if(hi<0)continue;
+ const ci=a[hi].findIndex(x=>/^(employee\s*(id|no\.?|number)|emp[\s_.-]*(id|no\.?)|工號|員工工號|員工編號|លេខបុគ្គលិក)$/i.test(String(x).trim()));headers++;
+ for(const row of a.slice(hi+1)){const v=String(row[ci]??'').trim();if(v)ids.push(...trEmpParse(v))}
+ }if(!headers||!ids.length)throw Error('No explicit employee ID column / 找不到明確工號欄');
+ const existing=trEmpParse(gv('r-emp-ids'));sv('r-emp-ids',[...new Set([...existing,...ids])].join(', '));trEmpPreview();toast('Review the imported IDs before saving / 請核對工號後儲存','ok')
+ }catch(e){toast(e.message,'err')}}
+
 let REC_EVIDENCE=[];
 function openRecord(id, preFillTrId){
   S.editR=id||null;
@@ -1830,10 +1850,10 @@ function openRecord(id, preFillTrId){
     const r=(S.records[key]||[]).find(r=>r.id===id);if(!r) return;
     sv('r-subj',r.subject||'');sv('r-dept',r.dept||'');sv('r-trainer',r.trainer||'');
     sv('r-date',r.date||today);sv('r-time',r.time||'');sv('r-dur',r.duration||'');
-    sv('r-part',r.participant||'');sv('r-att',r.attendees||0);sv('r-abs',r.absences||0);sv('r-rem',r.remarks||'');REC_EVIDENCE=Array.isArray(r.evidence)?r.evidence.slice():[];
+    sv('r-part',r.participant||'');sv('r-att',r.attendees||0);sv('r-abs',r.absences||0);sv('r-rem',trEmpNotes(r.remarks));sv('r-emp-ids',trEmpIds(r).join(', '));REC_EVIDENCE=Array.isArray(r.evidence)?r.evidence.slice():[];
   }else{
     ['r-subj','r-dept','r-trainer','r-time','r-dur','r-part','r-rem'].forEach(i=>sv(i,''));
-    sv('r-date',today);sv('r-att',0);sv('r-abs',0);REC_EVIDENCE=[];
+    sv('r-date',today);sv('r-att',0);sv('r-abs',0);sv('r-emp-ids','');REC_EVIDENCE=[];
     // Pre-fill from plan if trId given
     if(preFillTrId){
       const tr=S.trainings.find(t=>t.id===parseInt(preFillTrId));
@@ -1842,7 +1862,7 @@ function openRecord(id, preFillTrId){
       }
     }
   }
-  calcRate();renderTrainingEvidence();openOv('ov-rec');
+  calcRate();trEmpPreview();renderTrainingEvidence();openOv('ov-rec');
 }
 function renderTrainingEvidence(){
   const el=document.getElementById('r-evi-list');if(!el)return;
@@ -1882,9 +1902,10 @@ function saveRecord(){
   if(!subj){document.getElementById('e-subj').classList.add('on');return;}
   document.getElementById('e-subj').classList.remove('on');
   const att=parseInt(gv('r-att'))||0,abs=parseInt(gv('r-abs'))||0;
+  let ids;try{ids=trEmpParse(gv('r-emp-ids'))}catch(e){toast(e.message,'err');return;}if(ids.length>Math.max(0,att-abs)){toast('Verified IDs exceed actual attendance / 工號數超過實到人數','warn');return;}
   const data={subject:subj,dept:gv('r-dept').trim(),trainer:gv('r-trainer').trim(),
     date:gv('r-date'),time:gv('r-time').trim(),duration:gv('r-dur').trim(),
-    participant:gv('r-part').trim(),attendees:att,absences:abs,remarks:gv('r-rem').trim(),evidence:(REC_EVIDENCE||[]).slice()};
+    participant:gv('r-part').trim(),attendees:att,absences:abs,remarks:trEmpPack(gv('r-rem'),ids),evidence:(REC_EVIDENCE||[]).slice()};
   const key=`${VY()}-${String(S.month).padStart(2,'0')}`;
   if(!S.records[key]) S.records[key]=[];
   const dup=S.records[key].find(r=>r.id!==S.editR && r.subject===data.subject && (r.date||'')===(data.date||'') && (r.trainer||'')===(data.trainer||''));
@@ -2268,8 +2289,8 @@ function exportMatrix(){
 }
 function exportMonthly(){
   const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,recs=trfApply(S.records[key]||[]);
-  const h=['No.','Subject','Dept.','Trainer','Date','Time','Duration','Participant','Attendees','Absences','Rate%','Remarks'];
-  const rows=recs.map((r,i)=>{const rate=r.attendees>0?Math.round(((r.attendees-(r.absences||0))/r.attendees)*100):100;return[i+1,r.subject,r.dept,r.trainer,r.date,r.time,r.duration,r.participant,r.attendees,r.absences||0,rate+'%',r.remarks];});
+  const h=['No.','Subject','Dept.','Trainer','Date','Time','Duration','Participant','Attendees','Absences','Rate%','Remarks','Employee IDs'];
+  const rows=recs.map((r,i)=>{const rate=r.attendees>0?Math.round(((r.attendees-(r.absences||0))/r.attendees)*100):100;return[i+1,r.subject,r.dept,r.trainer,r.date,r.time,r.duration,r.participant,r.attendees,r.absences||0,rate+'%',trEmpNotes(r.remarks),trEmpIds(r).join(', ')];});
   csvDown([h,...rows],`VRT_Records_${VY()}-${String(m).padStart(2,'0')}.csv`);toast(str('toast.exported'),'ok');
 }
 function csvDown(rows,fn){
@@ -2963,6 +2984,7 @@ document.getElementById('hs').textContent=`Vantage River Textiles · ${CURRENT_Y
 document.title=`VRT 人資培訓計劃系統 ${CURRENT_YEAR}`;
 renderMatrix();
 renderPills();
+if(TR_EMP_FILTER){const mo=new Date().getMonth()+1;const keys=Object.keys(S.records||{}).filter(k=>(S.records[k]||[]).some(r=>trEmpMatch(r,TR_EMP_FILTER))).sort();const key=keys[keys.length-1];if(key){window.__VY=+key.slice(0,4);S.month=+key.slice(5,7);}else S.month=mo;goTab('monthly');goSubTab('records');}
 // Update year input to suggest next year
 const _nyInp=document.getElementById('new-year-inp');
 if(_nyInp) _nyInp.value=CURRENT_YEAR+1;
