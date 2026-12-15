@@ -1845,14 +1845,40 @@ function trRenderEmployeeHistory(){
 
 function trEmpFilter(v){const t=String(v||'').trim();if(t&&!trEmpNorm(t)){toast('Invalid employee ID / 無效工號','warn');return}TR_EMP_FILTER=trEmpNorm(t);renderRecords()}
 function trEmpPreview(){const el=document.getElementById('r-emp-preview');try{const ids=trEmpParse(gv('r-emp-ids'));el.textContent=(LANG==='zh'?'已列工號：':'Verified ID entries: ')+ids.length+' / '+(LANG==='zh'?'請依簽到名單確認':'Check against attendance evidence');el.style.color=''}catch(e){el.textContent=e.message;el.style.color='#dc2626'}}
+/* Only explicit employee ID headers are accepted. One bad row must not discard the valid rows. */
+function trEmpCollectSheet(a){
+ const header=/^(employee\s*(id|no\.?|number)|emp[\s_.-]*(id|no\.?)|staff\s*(id|no\.?|number)|factory\s*id|工號|員工工號|員工編號|លេខបុគ្គលិក)$/i;
+ const hi=a.findIndex(r=>Array.isArray(r)&&r.some(x=>header.test(String(x).trim())));
+ if(hi<0)return {found:false,ids:[],issues:[]};
+ const cols=a[hi].map((x,i)=>header.test(String(x).trim())?i:-1).filter(i=>i>=0);
+ if(cols.length!==1)return {found:true,ids:[],issues:[{row:hi+1,kind:'ambiguous'}]};
+ const ids=[],issues=[],ci=cols[0];
+ for(let i=hi+1;i<a.length;i++){
+  const v=String(a[i]?.[ci]??'').trim();if(!v)continue;
+  try{ids.push(...trEmpParse(v))}catch(e){issues.push({row:i+1,kind:'invalid'})}
+ }
+ return {found:true,ids:[...new Set(ids)],issues};
+}
 async function trEmpImport(input){const file=input.files?.[0];input.value='';if(!file)return;try{
  if(!window.XLSX)throw Error('Excel library unavailable');
- const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ids=[];let headers=0;
- for(const name of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false});const hi=a.findIndex(r=>r.some(x=>/^(employee\s*(id|no\.?|number)|emp[\s_.-]*(id|no\.?)|工號|員工工號|員工編號|លេខបុគ្គលិក)$/i.test(String(x).trim())));if(hi<0)continue;
- const ci=a[hi].findIndex(x=>/^(employee\s*(id|no\.?|number)|emp[\s_.-]*(id|no\.?)|工號|員工工號|員工編號|លេខបុគ្គលិក)$/i.test(String(x).trim()));headers++;
- for(const row of a.slice(hi+1)){const v=String(row[ci]??'').trim();if(v)ids.push(...trEmpParse(v))}
- }if(!headers||!ids.length)throw Error('No explicit employee ID column / 找不到明確工號欄');
- const existing=trEmpParse(gv('r-emp-ids'));sv('r-emp-ids',[...new Set([...existing,...ids])].join(', '));trEmpPreview();toast('Review the imported IDs before saving / 請核對工號後儲存','ok')
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ids=[],issues=[];let headers=0;
+ for(const name of wb.SheetNames){
+  const a=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false,blankrows:true});
+  const result=trEmpCollectSheet(a);if(!result.found)continue;headers++;
+  ids.push(...result.ids);issues.push(...result.issues.map(x=>({...x,sheet:name})));
+ }
+ if(!headers)throw Error('No explicit employee ID column / 找不到明確工號欄 / រកមិនឃើញជួរឈរលេខបុគ្គលិក');
+ const existing=trEmpParse(gv('r-emp-ids'));
+ if(ids.length)sv('r-emp-ids',[...new Set([...existing,...ids])].join(', '));
+ trEmpPreview();
+ if(issues.length){
+  const el=document.getElementById('r-emp-preview');
+  const details=issues.slice(0,20).map(x=>x.sheet+' #'+x.row+(x.kind==='ambiguous'?' (multiple ID columns / 多個工號欄)':'')).join('; ');
+  el.textContent+=' · '+issues.length+' 筆待核對 / rows to review / ជួរត្រូវផ្ទៀងផ្ទាត់: '+details+(issues.length>20?' …':'');
+  el.style.color='var(--txt2)';
+  toast('Valid IDs retained; review flagged rows / 已保留有效工號，請核對問題列 / សូមផ្ទៀងផ្ទាត់ជួរដែលមានបញ្ហា','warn');
+ }else if(!ids.length)throw Error('No employee IDs found / 找不到工號');
+ else toast('Review the imported IDs before saving / 請核對工號後儲存','ok');
  }catch(e){toast(e.message,'err')}}
 
 let REC_EVIDENCE=[];
