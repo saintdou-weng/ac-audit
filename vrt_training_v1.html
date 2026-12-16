@@ -679,7 +679,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
         <div class="fg"><label data-i18n="mr.att">參訓人數</label><input type="number" id="r-att" min="0" value="0" oninput="calcRate()"></div>
         <div class="fg"><label data-i18n="mr.abs">缺席人數</label><input type="number" id="r-abs" min="0" value="0" oninput="calcRate()"></div>
         <div class="fg full" id="rate-preview" style="font-size:11px;color:var(--txt2);padding:4px 0;display:none"></div>
-        <div class="fg full"><label>參訓工號 / Verified attendee IDs / លេខបុគ្គលិក</label><textarea id="r-emp-ids" rows="3" placeholder="6046, 6041 …" oninput="trEmpPreview()"></textarea><div id="r-emp-preview" style="font-size:11px;margin:4px 0"></div><button class="btn btn-sm" type="button" onclick="document.getElementById('r-emp-file').click()">📥 Excel / CSV 工號名單</button><input type="file" id="r-emp-file" accept=".xlsx,.xls,.csv" hidden onchange="trEmpImport(this)"><small>只填確認實際參訓的工號；部分名單可先留存。 Only confirmed attendees; partial lists allowed.</small></div><div class="fg full"><label data-i18n="mr.rem">備註</label><textarea id="r-rem" rows="2" data-i18n-ph="mr.rem.ph" placeholder="備註說明..."></textarea></div>
+        <div class="fg full"><label>參訓工號 / Verified attendee IDs / លេខបុគ្គលិក</label><textarea id="r-emp-ids" rows="3" placeholder="6046, 6041 …" oninput="trEmpPreview()"></textarea><div id="r-emp-preview" style="font-size:11px;margin:4px 0"></div><button class="btn btn-sm" type="button" onclick="document.getElementById('r-emp-file').click()">📥 Excel / CSV 工號名單</button><input type="file" id="r-emp-file" accept=".xlsx,.xls,.csv" hidden onchange="trEmpImport(this)"><button class="btn btn-sm" type="button" onclick="document.getElementById('r-emp-photo').click()">📷 簽到表照片讀工號 / Sign-in photo</button><input type="file" id="r-emp-photo" accept="image/*,.pdf,application/pdf" hidden onchange="trEmpPhoto(this)"><small>只填確認實際參訓的工號；部分名單可先留存。 Only confirmed attendees; partial lists allowed.</small></div><div class="fg full"><label data-i18n="mr.rem">備註</label><textarea id="r-rem" rows="2" data-i18n-ph="mr.rem.ph" placeholder="備註說明..."></textarea></div>
         <div class="fg full"><label>📷 證據 / Evidence（照片/拍照/PDF/Word/Excel/PowerPoint → Google Drive）</label>
           <div style="display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 7px">
             <button type="button" class="btn btn-sm" onclick="document.getElementById('r-evi-camera').click()">📷 拍照</button>
@@ -3042,6 +3042,7 @@ if(_nyInp) _nyInp.value=CURRENT_YEAR+1;
 <script src="assets/ac_tool_sync.js?v=5"></script>
 <script src="assets/ac_autosync.js?v=4"></script>
 <script src="assets/training_autosync.js?v=5"></script>
+<script src="assets/training_signin_photo.js?v=20261216"></script>
 <a class="ac-audit-back-btn" href="ac_audit_platform_v1.html">← AC Audit</a><!-- VRT swipe-tabs：左右滑動（手指／滑鼠拖曳）切換分頁，只聽手勢、不改資料 -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js" defer></script>
 <!-- 2026-11-22 介面動效（外掛；拿掉這一行就恢復原樣）：主要按鈕懸停回饋／數字卡 3D 傾斜／頂列毛玻璃／回到頂部。淺色頁面沒有聚光燈；分頁、表格、清單裡的按鈕不套 -->
