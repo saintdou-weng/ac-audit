@@ -42,12 +42,13 @@
     "https://www.mlvt.gov.kh/index.php/ឯកសារផ្លូវការ/អនុសញ្ញាអន្តរជាតិខាងការងារ.html"
    ],
    "fails": 0,
-   "lastOk": "2026-12-16"
+   "lastOk": "2026-12-16",
+   "okUrl": "https://www.mlvt.gov.kh/"
   },
   "nssf": {
    "seen": [],
-   "fails": 1,
-   "lastError": "頁面沒有抓到任何連結（可能要 JavaScript 才顯示）"
+   "fails": 2,
+   "lastError": "頁面沒有連結（可能要 JavaScript）"
   },
   "moe": {
    "seen": [
@@ -227,7 +228,8 @@
     "https://www.moe.gov.kh/wp-content/uploads/2023/12/យុទ្ធសាស្រ្តចក្រាវិស័យបរិស្ថាន-២០២៣-២០២៨.pdf"
    ],
    "fails": 0,
-   "lastOk": "2026-12-16"
+   "lastOk": "2026-12-16",
+   "okUrl": "https://www.moe.gov.kh/"
   },
   "gdt": {
    "seen": [
@@ -237,43 +239,80 @@
     "https://www.tax.gov.kh/cdn-cgi/l/email-protection",
     "https://www.tax.gov.kh/en/about-us",
     "https://www.tax.gov.kh/en/appendix",
+    "https://www.tax.gov.kh/en/article?key=0U5@Z55L5443135473W",
     "https://www.tax.gov.kh/en/article?key=1HrMX80q2442640029L",
     "https://www.tax.gov.kh/en/article?key=1qE9j79333433577914",
     "https://www.tax.gov.kh/en/article?key=2CPAK7357w43419871q",
+    "https://www.tax.gov.kh/en/article?key=2G@5W07410432889554",
+    "https://www.tax.gov.kh/en/article?key=2cm7sq04244313409j9",
     "https://www.tax.gov.kh/en/article?key=3dQ582w0qj4329Y4079",
+    "https://www.tax.gov.kh/en/article?key=4Gdwn76629423479997",
     "https://www.tax.gov.kh/en/article?key=4PVt564L11422221522",
+    "https://www.tax.gov.kh/en/article?key=55d5A5455W4341573w3",
+    "https://www.tax.gov.kh/en/article?key=57F8d042q3426431i44",
     "https://www.tax.gov.kh/en/article?key=5@chQn955i4234251L5",
     "https://www.tax.gov.kh/en/article?key=5Xdhw522L94264niY94",
+    "https://www.tax.gov.kh/en/article?key=5dmGr42j1U4171wwj99",
     "https://www.tax.gov.kh/en/article?key=5j5w3997L142643Y745",
     "https://www.tax.gov.kh/en/article?key=5kWwf59U7L4171W19Y2",
+    "https://www.tax.gov.kh/en/article?key=5q5xNL2nL74336wL285",
     "https://www.tax.gov.kh/en/article?key=5rxKD1U02x43045U57j",
     "https://www.tax.gov.kh/en/article?key=5sS5d47n96434211iL2",
     "https://www.tax.gov.kh/en/article?key=7e2tc4j3464309L3717",
     "https://www.tax.gov.kh/en/article?key=8d955583w14170L93WW",
+    "https://www.tax.gov.kh/en/article?key=8ueD566x444321923L1",
     "https://www.tax.gov.kh/en/article?key=9AiBI9q0Y443092W03j",
+    "https://www.tax.gov.kh/en/article?key=@8XlMqn5wn41704W2L7",
+    "https://www.tax.gov.kh/en/article?key=@cdq63824n417075438",
     "https://www.tax.gov.kh/en/article?key=ADL5A2j2Y5433714343",
+    "https://www.tax.gov.kh/en/article?key=AR76D4292U43306q04W",
     "https://www.tax.gov.kh/en/article?key=ASuac05Uq643211xj35",
     "https://www.tax.gov.kh/en/article?key=BMb5yn00024323457n4",
+    "https://www.tax.gov.kh/en/article?key=F@qfD47270434247w22",
     "https://www.tax.gov.kh/en/article?key=FWy5yW926W43302wW01",
+    "https://www.tax.gov.kh/en/article?key=GAqd43xq2443042w22U",
+    "https://www.tax.gov.kh/en/article?key=GXWN50j10Y4329x4914",
+    "https://www.tax.gov.kh/en/article?key=J55AM1708443092378U",
     "https://www.tax.gov.kh/en/article?key=Jd54P29q5143361Y572",
+    "https://www.tax.gov.kh/en/article?key=K25vlw96x44341i6WU9",
     "https://www.tax.gov.kh/en/article?key=KlE0AY6n784313L44jq",
     "https://www.tax.gov.kh/en/article?key=LiW4524248417147W22",
     "https://www.tax.gov.kh/en/article?key=Md55M2949441705n24n",
     "https://www.tax.gov.kh/en/article?key=OI8Ch5U497422247841",
+    "https://www.tax.gov.kh/en/article?key=PyEPk957214337j5937",
     "https://www.tax.gov.kh/en/article?key=Q1vB27365342342n7w3",
+    "https://www.tax.gov.kh/en/article?key=SIodZ02n4W42642421Y",
+    "https://www.tax.gov.kh/en/article?key=SgTEzY2L3L422249204",
+    "https://www.tax.gov.kh/en/article?key=T5YPb57qqW433927j32",
     "https://www.tax.gov.kh/en/article?key=U34U404YY14313Li649",
     "https://www.tax.gov.kh/en/article?key=VG55F706w24340wY722",
     "https://www.tax.gov.kh/en/article?key=YDA8wq8i9n432842q49",
     "https://www.tax.gov.kh/en/article?key=YcfD3w9Yij43403U10w",
     "https://www.tax.gov.kh/en/article?key=YuldD7U054417119q52",
+    "https://www.tax.gov.kh/en/article?key=Z15id4x17141719L794",
+    "https://www.tax.gov.kh/en/article?key=ZJpn@x475243043201x",
+    "https://www.tax.gov.kh/en/article?key=aaDc501nU44171x2415",
+    "https://www.tax.gov.kh/en/article?key=ab8AZ3W74542222Wq35",
+    "https://www.tax.gov.kh/en/article?key=el0B58w52243234WY24",
+    "https://www.tax.gov.kh/en/article?key=fF3B8Y1W97434062120",
     "https://www.tax.gov.kh/en/article?key=gi06c944Yn4341W37i7",
     "https://www.tax.gov.kh/en/article?key=i4dXB52i034203qx43q",
     "https://www.tax.gov.kh/en/article?key=iXM6d7U91142035w4q5",
     "https://www.tax.gov.kh/en/article?key=jGKoS572iw4304q2174",
+    "https://www.tax.gov.kh/en/article?key=jcG@i4n1j2420376w93",
+    "https://www.tax.gov.kh/en/article?key=oexjW9i69W43351994w",
+    "https://www.tax.gov.kh/en/article?key=q814D154w9420328631",
+    "https://www.tax.gov.kh/en/article?key=qAdxa1919541702975Y",
     "https://www.tax.gov.kh/en/article?key=qnRW379W364264424U7",
     "https://www.tax.gov.kh/en/article?key=rsd7N7nLjU42032w911",
+    "https://www.tax.gov.kh/en/article?key=uA8E7125114264n04q1",
     "https://www.tax.gov.kh/en/article?key=uvqzw52w1w433977265",
+    "https://www.tax.gov.kh/en/article?key=x5p8b484Wi4264wx9W4",
     "https://www.tax.gov.kh/en/article?key=xNvsN910304170jYiU5",
+    "https://www.tax.gov.kh/en/article?key=y8DAj0552Y4234w12qq",
+    "https://www.tax.gov.kh/en/article?key=y@6lF29L3343407Wq79",
+    "https://www.tax.gov.kh/en/article?key=yaEUq8L49U4203Yj024",
+    "https://www.tax.gov.kh/en/article?key=zZL5504U834309q242j",
     "https://www.tax.gov.kh/en/circular",
     "https://www.tax.gov.kh/en/contact",
     "https://www.tax.gov.kh/en/decision",
@@ -302,12 +341,37 @@
     "https://www.tax.gov.kh/kh/landing/gdt-survey"
    ],
    "fails": 0,
-   "lastOk": "2026-12-16"
+   "lastOk": "2026-12-16",
+   "okUrl": "https://www.tax.gov.kh/en/"
   },
   "odc": {
-   "seen": [],
-   "fails": 1,
-   "lastError": "HTTP Error 404: Not Found"
+   "seen": [
+    "https://data.opendevelopmentcambodia.net/en/laws_record/?dataset_type=laws_record",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/agricultural-extension-policy-in-cambodia",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/circular-no-016-on-the-mandatory-use-of-electronic-invoices-through-the-cambodia-e-invoicing-system",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/circular-on-guidelines-no-001-on-the-implementation-of-the-law-on-finance-for-management-year-2014",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/notification-no-4162-on-the-retail-price-of-gasoline-at-the-gasoline-station",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/notification-no-4216-on-the-retail-price-of-gasoline-at-the-gasoline-station",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/notification-no-4373-on-the-retail-price-of-gasoline-at-the-gasoline-station",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/prakas-no-1520-on-assigning-the-obligation-to-collect-national-budget-revenue-for-management-year-2",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/prakas-no-1521-on-the-allocation-of-national-budget-expenditure-credits-within-chapters-by-account-",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/prakas-no-1522-on-budget-credit-transfer",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/prakas-no-491-on-the-division-of-duties-of-the-under-secretaries-of-state-of-the-ministry-of-econom",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/prakas-no-940-on-the-division-of-duties-of-the-leadership-of-the-ministry-of-economy-and-finance",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/prakas_no-725-on-the-cessation-of-the-sale-of-tax-declaration-forms-of-all-types",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/royal-kram-no-1113-015-promulgating-the-law-on-finance-for-management-year-2014",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/royal-kram-no-1210-17-promulgating-the-law-on-finance-for-management-year-2011",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/royal-kram-no-1211-019-promulgating-the-law-on-finance-for-management-year-2012",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/royal-kram-no-1212-010-promulgating-the-law-on-finance-for-management-year-2013",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/sub-decree-no-426-on-the-organization-and-implementation-of-budget-entities",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/sub-decree-no-488-on-the-organization-and-functioning-of-the-ministry-of-economy-and-finance",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/sub-decree-no-564-on-the-allocation-of-national-budget-revenue-credits-by-chapter-of-the-law-on-fin",
+    "https://data.opendevelopmentcambodia.net/en/laws_record/sub-decree-no-565-on-the-allocation-of-national-budget-expenditure-credits-by-chapter-of-the-law-on",
+    "https://data.opendevelopmentcambodia.net/en/laws_record?odm_spatial_range_list=kh&sort=score+desc%2C+metadata_modified+desc"
+   ],
+   "fails": 0,
+   "okUrl": "https://data.opendevelopmentcambodia.net/en/laws_record",
+   "lastOk": "2026-12-16"
   },
   "dfdl": {
    "seen": [
@@ -343,7 +407,8 @@
     "https://www.dfdl.com/subscribe/"
    ],
    "fails": 0,
-   "lastOk": "2026-12-16"
+   "lastOk": "2026-12-16",
+   "okUrl": "https://www.dfdl.com/insights/legal-and-tax-updates/"
   },
   "acclime": {
    "seen": [
@@ -383,8 +448,9 @@
     "https://cambodia.acclime.com/privacy-policy/",
     "https://cambodia.acclime.com/tax/tax-compliance/"
    ],
-   "fails": 0,
-   "lastOk": "2026-12-16"
+   "fails": 1,
+   "lastOk": "2026-12-16",
+   "lastError": "頁面沒有連結（可能要 JavaScript）"
   },
   "kpmg": {
    "seen": [
@@ -421,7 +487,8 @@
     "https://kpmg.com/kh/en/services/kpmg-ondemand.html"
    ],
    "fails": 0,
-   "lastOk": "2026-12-16"
+   "lastOk": "2026-12-16",
+   "okUrl": "https://kpmg.com/kh/en/insights.html"
   },
   "bfc": {
    "seen": [
@@ -487,16 +554,51 @@
     "https://portal.betterwork.org/transparency"
    ],
    "fails": 0,
-   "lastOk": "2026-12-16"
+   "lastOk": "2026-12-16",
+   "okUrl": "https://betterwork.org/cambodia/"
   },
   "wrap": {
-   "seen": [],
-   "fails": 1,
-   "lastError": "HTTP Error 404: Not Found"
+   "seen": [
+    "https://wrapcompliance.org",
+    "https://wrapcompliance.org/about/what-we-do/",
+    "https://wrapcompliance.org/certification/facility-monitor-list/",
+    "https://wrapcompliance.org/collaboration/leadership-in-action/",
+    "https://wrapcompliance.org/contact-us/",
+    "https://wrapcompliance.org/en/SilverJubilee",
+    "https://wrapcompliance.org/en/about/",
+    "https://wrapcompliance.org/en/about/complaints-investigations/",
+    "https://wrapcompliance.org/en/about/financials/",
+    "https://wrapcompliance.org/en/about/our-team/",
+    "https://wrapcompliance.org/en/about/why-wrap/",
+    "https://wrapcompliance.org/en/certification/",
+    "https://wrapcompliance.org/en/certification/facility-monitor-list/",
+    "https://wrapcompliance.org/en/certification/renew-status/",
+    "https://wrapcompliance.org/en/certification/resources/",
+    "https://wrapcompliance.org/en/collaboration/",
+    "https://wrapcompliance.org/en/insights-events/",
+    "https://wrapcompliance.org/en/protecting-worker-rights-across-global-supply-chains/",
+    "https://wrapcompliance.org/en/training/",
+    "https://wrapcompliance.org/en/training/auditors-reviewers/",
+    "https://wrapcompliance.org/en/training/buyers-manufacturers/",
+    "https://wrapcompliance.org/en/training/training-resources/",
+    "https://wrapcompliance.org/en/wrap-2027-leadership-transition-announcement/",
+    "https://wrapcompliance.org/en/wrap-around-the-world-insights-from-vitas-general-meeting-on-phu-quoc-island/",
+    "https://wrapcompliance.org/privacy-policy/",
+    "https://wrapcompliance.org/silverjubilee",
+    "https://wrapcompliance.org/subscribe",
+    "https://wrapcompliance.org/training/training-overview/",
+    "https://wrapcompliance.org/vi/",
+    "https://www.mywrapcompliance.org/",
+    "https://www.mywrapcompliance.org/accounts/signup/?next=/",
+    "https://www.mywrapcompliance.org/apply/"
+   ],
+   "fails": 0,
+   "okUrl": "https://wrapcompliance.org/en/",
+   "lastOk": "2026-12-16"
   },
   "te": {
    "seen": [],
-   "fails": 1,
+   "fails": 2,
    "lastError": "HTTP Error 403: Forbidden"
   }
  },

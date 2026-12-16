@@ -7,79 +7,488 @@
    "name": "柬埔寨勞工部 MLVT",
    "ok": true,
    "links": 38,
-   "new": 38
+   "new": 0
   },
   {
    "id": "nssf",
    "name": "國家社會保障基金 NSSF",
    "ok": false,
-   "error": "頁面沒有抓到任何連結（可能要 JavaScript 才顯示）",
-   "fails": 1
+   "error": "頁面沒有連結（可能要 JavaScript）",
+   "fails": 2
   },
   {
    "id": "moe",
    "name": "柬埔寨環境部 MOE",
    "ok": true,
    "links": 174,
-   "new": 174
+   "new": 0
   },
   {
    "id": "gdt",
    "name": "柬埔寨稅務總局 GDT",
    "ok": true,
    "links": 69,
-   "new": 69
+   "new": 37
   },
   {
    "id": "odc",
    "name": "Open Development Cambodia 法律",
-   "ok": false,
-   "error": "HTTP Error 404: Not Found",
-   "fails": 1
+   "ok": true,
+   "links": 22,
+   "new": 22
   },
   {
    "id": "dfdl",
    "name": "DFDL 法稅更新",
    "ok": true,
    "links": 30,
-   "new": 30
+   "new": 0
   },
   {
    "id": "acclime",
    "name": "Acclime Cambodia 新聞",
-   "ok": true,
-   "links": 35,
-   "new": 35
+   "ok": false,
+   "error": "頁面沒有連結（可能要 JavaScript）",
+   "fails": 1
   },
   {
    "id": "kpmg",
    "name": "KPMG Cambodia",
    "ok": true,
    "links": 31,
-   "new": 31
+   "new": 0
   },
   {
    "id": "bfc",
    "name": "Better Work Cambodia",
    "ok": true,
    "links": 60,
-   "new": 60
+   "new": 0
   },
   {
    "id": "wrap",
    "name": "WRAP 官網新聞",
-   "ok": false,
-   "error": "HTTP Error 404: Not Found",
-   "fails": 1
+   "ok": true,
+   "links": 32,
+   "new": 32
   },
   {
    "id": "te",
    "name": "Textile Exchange 新聞",
    "ok": false,
    "error": "HTTP Error 403: Forbidden",
-   "fails": 1
+   "fails": 2
   }
  ],
- "newThisRun": [],
- "candidates": []
+ "newThisRun": [
+  "W-ef9bfb9abd",
+  "W-103e99bfd8",
+  "W-c036c86203",
+  "W-84e04a982b",
+  "W-2c0dda1227",
+  "W-543ef9f4ef",
+  "W-8d4a148188",
+  "W-dcbc4a043c",
+  "W-631840fbcf",
+  "W-18ab2aedf5",
+  "W-b0359eec24",
+  "W-bec4a4b4f3",
+  "W-1e7df8a1f7",
+  "W-91311f2bd4",
+  "W-4fff500c37",
+  "W-3a39bd1dfb",
+  "W-90af30bbad",
+  "W-235d995f2c",
+  "W-f17b6a527d",
+  "W-a3917b52e7",
+  "W-c2c8d5ec9b",
+  "W-607061ce3f",
+  "W-3dd9478352",
+  "W-69107d616f",
+  "W-1188590e14",
+  "W-212e278d40",
+  "W-fbdf8db73d",
+  "W-4273aa1e66",
+  "W-def3735714",
+  "W-0b48614d25",
+  "W-b0a29ba9bf",
+  "W-8738f14474",
+  "W-84312f28b4",
+  "W-e83c9bc403",
+  "W-921f55b435",
+  "W-d52dcc940a",
+  "W-e199445e02"
+ ],
+ "candidates": [
+  {
+   "id": "W-ef9bfb9abd",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "សារលិខិតជូនពរ សម្តេចកិត្តិព្រឹទ្ធបណ្ឌិត ប៊ុន រ៉ានី ហ៊ុនសែន ប្រធានកាកបាទក្រហមកម្ពុជា ក្នុងឱកាសទិវាចម្រើនជន្មាយុ",
+   "url": "https://www.tax.gov.kh/en/article?key=55d5A5455W4341573w3",
+   "status": "待確認"
+  },
+  {
+   "id": "W-103e99bfd8",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Read More",
+   "url": "https://www.tax.gov.kh/en/article?key=yaEUq8L49U4203Yj024",
+   "status": "待確認"
+  },
+  {
+   "id": "W-c036c86203",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on the Training Course on Professional Taxation batch 21 (3rd)",
+   "url": "https://www.tax.gov.kh/en/article?key=jcG@i4n1j2420376w93",
+   "status": "待確認"
+  },
+  {
+   "id": "W-84e04a982b",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Read More",
+   "url": "https://www.tax.gov.kh/en/article?key=5dmGr42j1U4171wwj99",
+   "status": "待確認"
+  },
+  {
+   "id": "W-2c0dda1227",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on Training Course on the Adjustment of filing on Monthly Tax Return and Annual Tax on Income",
+   "url": "https://www.tax.gov.kh/en/article?key=Z15id4x17141719L794",
+   "status": "待確認"
+  },
+  {
+   "id": "W-543ef9f4ef",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Read More",
+   "url": "https://www.tax.gov.kh/en/article?key=@cdq63824n417075438",
+   "status": "待確認"
+  },
+  {
+   "id": "W-8d4a148188",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on Training Course on E-Commerce Tax System",
+   "url": "https://www.tax.gov.kh/en/article?key=@8XlMqn5wn41704W2L7",
+   "status": "待確認"
+  },
+  {
+   "id": "W-dcbc4a043c",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Read More",
+   "url": "https://www.tax.gov.kh/en/article?key=SgTEzY2L3L422249204",
+   "status": "待確認"
+  },
+  {
+   "id": "W-631840fbcf",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on Training course on e-filing for windows Desktop Application",
+   "url": "https://www.tax.gov.kh/en/article?key=ab8AZ3W74542222Wq35",
+   "status": "待確認"
+  },
+  {
+   "id": "W-18ab2aedf5",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Read More",
+   "url": "https://www.tax.gov.kh/en/article?key=SIodZ02n4W42642421Y",
+   "status": "待確認"
+  },
+  {
+   "id": "W-b0359eec24",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on Training Course on e-Filing",
+   "url": "https://www.tax.gov.kh/en/article?key=57F8d042q3426431i44",
+   "status": "待確認"
+  },
+  {
+   "id": "W-bec4a4b4f3",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Read More",
+   "url": "https://www.tax.gov.kh/en/article?key=y8DAj0552Y4234w12qq",
+   "status": "待確認"
+  },
+  {
+   "id": "W-1e7df8a1f7",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on the training Course on Professional Taxation Batch 21 (4th)",
+   "url": "https://www.tax.gov.kh/en/article?key=4Gdwn76629423479997",
+   "status": "待確認"
+  },
+  {
+   "id": "W-91311f2bd4",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Wednesday, December 16, 2026 Clarification",
+   "url": "https://www.tax.gov.kh/en/article?key=fF3B8Y1W97434062120",
+   "status": "待確認"
+  },
+  {
+   "id": "W-4fff500c37",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Thursday, November 19, 2026 Notification on Filing Tax Returns For October 2026",
+   "url": "https://www.tax.gov.kh/en/article?key=0U5@Z55L5443135473W",
+   "status": "待確認"
+  },
+  {
+   "id": "W-3a39bd1dfb",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Thursday, November 12, 2026 Notification",
+   "url": "https://www.tax.gov.kh/en/article?key=GAqd43xq2443042w22U",
+   "status": "待確認"
+  },
+  {
+   "id": "W-90af30bbad",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Read More",
+   "url": "https://www.tax.gov.kh/en/article?key=el0B58w52243234WY24",
+   "status": "待確認"
+  },
+  {
+   "id": "W-235d995f2c",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Read More",
+   "url": "https://www.tax.gov.kh/en/article?key=zZL5504U834309q242j",
+   "status": "待確認"
+  },
+  {
+   "id": "W-f17b6a527d",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Read More",
+   "url": "https://www.tax.gov.kh/en/article?key=x5p8b484Wi4264wx9W4",
+   "status": "待確認"
+  },
+  {
+   "id": "W-a3917b52e7",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "សារលិខិតជូនពរ សម្តេចកិត្តិព្រឹទ្ធបណ្ឌិត ប៊ុន រ៉ានី ហ៊ុនសែន ប្រធានកាកបាទក្រហមកម្ពុជា ក្នុងឱកាសទិវាចម្រើនជន្មាយុ",
+   "url": "https://www.tax.gov.kh/en/article?key=K25vlw96x44341i6WU9",
+   "status": "待確認"
+  },
+  {
+   "id": "W-c2c8d5ec9b",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "នាព្រឹកថ្ងៃពុធ ៧កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៧០ ត្រូវនឹងថ្ងៃទី១៦ ខែធ្នូ ឆ្នាំ២០២៦ នៅសាលប្រជុំអប្សរា នៃអគារទីស្នាក់ការកណ្តាលអគ្គនាយកដ្ឋានពន្ធដារ បានរៀបចំសិក្ខាសាលាស្តីពីការរៀបចំលិខិតប្រកាសពន្ធលើ",
+   "url": "https://www.tax.gov.kh/en/article?key=F@qfD47270434247w22",
+   "status": "待確認"
+  },
+  {
+   "id": "W-607061ce3f",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "នាព្រឹកថ្ងៃអង្គារ ៦ កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ព.ស. ២៥៧០ ត្រូវនឹងថ្ងៃទី១៥ ខែធ្នូ ឆ្នាំ២០២៦ អគ្គនាយកដ្ឋានពន្ធដារ បានរៀបចំកម្មវិធីចាប់ឆ្នោតផ្សងសំណាងក្នុងកម្មវិធីវិក្កយបត្រនាំសំណាងលើកទី៤ ក្រោមអធិបតីភា",
+   "url": "https://www.tax.gov.kh/en/article?key=T5YPb57qqW433927j32",
+   "status": "待確認"
+  },
+  {
+   "id": "W-3dd9478352",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Cambodia Became a member of the United Nations",
+   "url": "https://www.tax.gov.kh/en/article?key=PyEPk957214337j5937",
+   "status": "待確認"
+  },
+  {
+   "id": "W-69107d616f",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on The First Round of Negotiation on Double Taxation Agreement between Cambodia - Rwanda",
+   "url": "https://www.tax.gov.kh/en/article?key=5q5xNL2nL74336wL285",
+   "status": "待確認"
+  },
+  {
+   "id": "W-1188590e14",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "International Human Right Day",
+   "url": "https://www.tax.gov.kh/en/article?key=oexjW9i69W43351994w",
+   "status": "待確認"
+  },
+  {
+   "id": "W-212e278d40",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "នាព្រឹកថ្ងៃសុក្រ ១០ រោច ខែកត្តិក ឆ្នាំមមី អដ្ឋស័ក ព.ស. ២៥៧០ ត្រូវនឹង ថ្ងៃទី៤ ខែធ្នូ ឆ្នាំ២០២៦ នៅវិមានព្រឹទ្ធសភា ឯកឧត្តម គង់ វិបុល រដ្ឋមន្ត្រីប្រតិភូអមនាយករដ្ឋមន្ត្រី និងជាប្រតិភូរាជរដ្ឋាភិបាលទទួលបន្ទុ",
+   "url": "https://www.tax.gov.kh/en/article?key=AR76D4292U43306q04W",
+   "status": "待確認"
+  },
+  {
+   "id": "W-fbdf8db73d",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "នាព្រឹកថ្ងៃសុក្រ ១០រោច ខែកត្ដិក ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៧០ ត្រូវនឹងថ្ងៃទី៤ ខែធ្នូ ឆ្នាំ២០២៦ នៅខេត្តសៀមរាប លោក ប៉ូ សណ្ដាប់ ប្រធានលេខាធិការដ្ឋាននៃគណៈកម្មាធិការកែទម្រង់ការគ្រប់គ្រងហិរញ្ញវត្ថុសាធារណៈរបស់អគ",
+   "url": "https://www.tax.gov.kh/en/article?key=2G@5W07410432889554",
+   "status": "待確認"
+  },
+  {
+   "id": "W-4273aa1e66",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "នាព្រឹកថ្ងៃព្រហស្បតិ៍ ៩ រោច ខែកត្តិក ឆ្នាំមមី អដ្ឋស័ក ព.ស. ២៥៧០ ត្រូវនឹង ថ្ងៃទី៣ ខែធ្នូ ឆ្នាំ២០២៦ នៅវិមានព្រឹទ្ធសភា ឯកឧត្តម គង់ វិបុល រដ្ឋមន្ត្រីប្រតិភូអមនាយករដ្ឋមន្ត្រី និងជាប្រតិភូរាជរដ្ឋាភិបាលទទួលប",
+   "url": "https://www.tax.gov.kh/en/article?key=GXWN50j10Y4329x4914",
+   "status": "待確認"
+  },
+  {
+   "id": "W-def3735714",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "GDT Lucky Draw",
+   "url": "https://www.tax.gov.kh/en/article?key=8ueD566x444321923L1",
+   "status": "待確認"
+  },
+  {
+   "id": "W-0b48614d25",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on the Training Course on Professional Taxation batc...",
+   "url": "https://www.tax.gov.kh/en/article?key=q814D154w9420328631",
+   "status": "待確認"
+  },
+  {
+   "id": "W-b0a29ba9bf",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on Training Course on the Adjustment of filing on Mo...",
+   "url": "https://www.tax.gov.kh/en/article?key=aaDc501nU44171x2415",
+   "status": "待確認"
+  },
+  {
+   "id": "W-8738f14474",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on Training Course on E-Commerce Tax System",
+   "url": "https://www.tax.gov.kh/en/article?key=qAdxa1919541702975Y",
+   "status": "待確認"
+  },
+  {
+   "id": "W-84312f28b4",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Clarification",
+   "url": "https://www.tax.gov.kh/en/article?key=y@6lF29L3343407Wq79",
+   "status": "待確認"
+  },
+  {
+   "id": "W-e83c9bc403",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on Filing Tax Returns For October 2026",
+   "url": "https://www.tax.gov.kh/en/article?key=2cm7sq04244313409j9",
+   "status": "待確認"
+  },
+  {
+   "id": "W-921f55b435",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification",
+   "url": "https://www.tax.gov.kh/en/article?key=ZJpn@x475243043201x",
+   "status": "待確認"
+  },
+  {
+   "id": "W-d52dcc940a",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on Training course on e-Filing for Web Applicat ...",
+   "url": "https://www.tax.gov.kh/en/article?key=J55AM1708443092378U",
+   "status": "待確認"
+  },
+  {
+   "id": "W-e199445e02",
+   "found": "2026-12-16",
+   "source": "柬埔寨稅務總局 GDT",
+   "sourceId": "gdt",
+   "cat": "tax",
+   "title": "Notification on Training Course on e-Filing",
+   "url": "https://www.tax.gov.kh/en/article?key=uA8E7125114264n04q1",
+   "status": "待確認"
+  }
+ ]
 }
