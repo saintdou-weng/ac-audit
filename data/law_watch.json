@@ -1,0 +1,85 @@
+{
+ "checkedAt": "2026-12-16",
+ "note": "程式自動偵測（非 AI），只列出來源網站新出現的公告連結，內容請點原文確認。",
+ "sources": [
+  {
+   "id": "mlvt",
+   "name": "柬埔寨勞工部 MLVT",
+   "ok": true,
+   "links": 38,
+   "new": 38
+  },
+  {
+   "id": "nssf",
+   "name": "國家社會保障基金 NSSF",
+   "ok": false,
+   "error": "頁面沒有抓到任何連結（可能要 JavaScript 才顯示）",
+   "fails": 1
+  },
+  {
+   "id": "moe",
+   "name": "柬埔寨環境部 MOE",
+   "ok": true,
+   "links": 174,
+   "new": 174
+  },
+  {
+   "id": "gdt",
+   "name": "柬埔寨稅務總局 GDT",
+   "ok": true,
+   "links": 69,
+   "new": 69
+  },
+  {
+   "id": "odc",
+   "name": "Open Development Cambodia 法律",
+   "ok": false,
+   "error": "HTTP Error 404: Not Found",
+   "fails": 1
+  },
+  {
+   "id": "dfdl",
+   "name": "DFDL 法稅更新",
+   "ok": true,
+   "links": 30,
+   "new": 30
+  },
+  {
+   "id": "acclime",
+   "name": "Acclime Cambodia 新聞",
+   "ok": true,
+   "links": 35,
+   "new": 35
+  },
+  {
+   "id": "kpmg",
+   "name": "KPMG Cambodia",
+   "ok": true,
+   "links": 31,
+   "new": 31
+  },
+  {
+   "id": "bfc",
+   "name": "Better Work Cambodia",
+   "ok": true,
+   "links": 60,
+   "new": 60
+  },
+  {
+   "id": "wrap",
+   "name": "WRAP 官網新聞",
+   "ok": false,
+   "error": "HTTP Error 404: Not Found",
+   "fails": 1
+  },
+  {
+   "id": "te",
+   "name": "Textile Exchange 新聞",
+   "ok": false,
+   "error": "HTTP Error 403: Forbidden",
+   "fails": 1
+  }
+ ],
+ "newThisRun": [],
+ "candidates": []
+}
