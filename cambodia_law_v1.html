@@ -1569,6 +1569,26 @@ window.lawMarkChecked=function(d){ DB.forEach(l=>{ if(l.status!=='superseded')l.
 
 let DB = loadData();
 if(window.LAW_READY)LAW_READY.then(function(){DB=loadData();try{refreshAll()}catch(e){}});
+/* 2026-12-16：自動帶入 data/law_updates.json（每月排程只寫這個檔，不用再開 Chrome）。
+   item.lawId 指定法律；沒有就依 cat 對應（labour→labor、environment→environment、tax→tax）。同 id／同網址不重複加。 */
+(function(){
+  var CAT={labour:'labor',labor:'labor',environment:'environment',tax:'tax',investment:'investment',company:'company'};
+  function pull(){
+    fetch('data/law_updates.json?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(!j||!j.items)return; var added=0;
+      j.items.forEach(function(it){
+        var lid=it.lawId||CAT[it.cat]; if(!lid||!DB.find(function(l){return l.id===lid}))return;
+        var res=window.lawAddUpdate(lid,{id:it.id,date:it.date,kind:it.kind||'notice',titleCN:it.titleZh,titleEN:it.titleEn,titleKH:it.titleKh||'',
+          summaryCN:[it.summaryZh,it.impactZh?('VRT：'+it.impactZh):''].filter(Boolean).join(' '),
+          summaryEN:[it.summaryEn,it.impactEn?('VRT: '+it.impactEn):''].filter(Boolean).join(' '),url:it.source,checked:it.checkedAt||j.updatedAt});
+        if(res==='added')added++;
+      });
+      var lab=DB.find(function(l){return l.id==='labor'});
+      if(j.updatedAt&&(added||!lab||String(lab.lastChecked||'')<j.updatedAt))window.lawMarkChecked(j.updatedAt);
+    }).catch(function(){});
+  }
+  (window.LAW_READY||Promise.resolve()).then(function(){setTimeout(pull,500)});
+})();
 
 // ═══════════════════════════════════════════════════════
 // LANG
