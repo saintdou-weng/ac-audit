@@ -33,16 +33,20 @@ REPORT = os.path.join(ROOT, "law_watch_report.md")
 # all_new=True：官方網站，新連結不必過關鍵字就列出
 SOURCES = [
     {"id": "mlvt", "name": "柬埔寨勞工部 MLVT", "cat": "labour", "url": "https://www.mlvt.gov.kh/", "all_new": True},
-    {"id": "nssf", "name": "國家社會保障基金 NSSF", "cat": "labour", "url": "https://www.nssf.gov.kh/", "all_new": True},
+    {"id": "nssf", "name": "國家社會保障基金 NSSF", "cat": "labour", "url": "https://www.nssf.gov.kh/", "all_new": True,
+     "alt": ["https://www.nssf.gov.kh/feed/", "https://www.nssf.gov.kh/en/", "https://www.nssf.gov.kh/news/"]},
     {"id": "moe", "name": "柬埔寨環境部 MOE", "cat": "environment", "url": "https://www.moe.gov.kh/", "all_new": True},
     {"id": "gdt", "name": "柬埔寨稅務總局 GDT", "cat": "tax", "url": "https://www.tax.gov.kh/en/", "all_new": True},
-    {"id": "odc", "name": "Open Development Cambodia 法律", "cat": "general", "url": "https://opendevelopmentcambodia.net/laws_record/"},
+    {"id": "odc", "name": "Open Development Cambodia 法律", "cat": "general", "url": "https://data.opendevelopmentcambodia.net/en/laws_record",
+     "alt": ["https://data.opendevelopmentcambodia.net/laws_record", "https://opendevelopmentcambodia.net/feed/", "https://opendevelopmentcambodia.net/"]},
     {"id": "dfdl", "name": "DFDL 法稅更新", "cat": "general", "url": "https://www.dfdl.com/insights/legal-and-tax-updates/"},
     {"id": "acclime", "name": "Acclime Cambodia 新聞", "cat": "general", "url": "https://cambodia.acclime.com/news/"},
     {"id": "kpmg", "name": "KPMG Cambodia", "cat": "general", "url": "https://kpmg.com/kh/en/insights.html"},
     {"id": "bfc", "name": "Better Work Cambodia", "cat": "labour", "url": "https://betterwork.org/cambodia/"},
-    {"id": "wrap", "name": "WRAP 官網新聞", "cat": "WRAP", "url": "https://wrapcompliance.org/en/news/", "all_new": True},
-    {"id": "te", "name": "Textile Exchange 新聞", "cat": "GRS", "url": "https://textileexchange.org/news/"},
+    {"id": "wrap", "name": "WRAP 官網新聞", "cat": "WRAP", "url": "https://wrapcompliance.org/en/", "all_new": True,
+     "alt": ["https://wrapcompliance.org/feed/", "https://wrapcompliance.org/news/", "https://wrapcompliance.org/"]},
+    {"id": "te", "name": "Textile Exchange 新聞", "cat": "GRS", "url": "https://textileexchange.org/feed/",
+     "alt": ["https://textileexchange.org/news/feed/", "https://textileexchange.org/news/"]},
 ]
 
 KEYWORDS = [
@@ -96,15 +100,32 @@ def fetch(url):
     return raw.decode(charset, errors="replace")
 
 
-def extract(src, page):
-    p = LinkParser()
-    p.feed(page)
+def rss_links(page):
+    out = []
+    for m in re.finditer(r"<(item|entry)\b.*?</\1>", page, re.S | re.I):
+        blk = m.group(0)
+        t = re.search(r"<title[^>]*>(.*?)</title>", blk, re.S | re.I)
+        l = re.search(r"<link[^>]*>(.*?)</link>", blk, re.S | re.I) or re.search(r"<link[^>]*href=\"([^\"]+)\"", blk, re.I)
+        if t and l:
+            title = re.sub(r"<!\[CDATA\[|\]\]>|<[^>]+>", "", t.group(1)).strip()
+            out.append((l.group(1).strip(), title))
+    return out
+
+
+def extract(src, page, url=None):
+    base = url or src["url"]
+    if re.search(r"<(rss|feed)\b", page[:2000], re.I):
+        links = rss_links(page)
+    else:
+        p = LinkParser()
+        p.feed(page)
+        links = p.links
     host = urllib.parse.urlparse(src["url"]).netloc.replace("www.", "")
     out = {}
-    for href, text in p.links:
+    for href, text in links:
         if not href or SKIP_HREF.search(href):
             continue
-        full = urllib.parse.urljoin(src["url"], href).split("#")[0]
+        full = urllib.parse.urljoin(base, href).split("#")[0]
         u = urllib.parse.urlparse(full)
         if u.scheme not in ("http", "https"):
             continue
@@ -112,7 +133,7 @@ def extract(src, page):
         is_doc = u.path.lower().endswith(".pdf")
         if not (same_site or is_doc):
             continue
-        if full.rstrip("/") == src["url"].rstrip("/"):
+        if full.rstrip("/") == base.rstrip("/"):
             continue
         title = html.unescape(text)[:200]
         if len(title) < 8 and not is_doc:  # 選單字（Home、About…）略過
@@ -147,17 +168,24 @@ def main():
 
     for src in SOURCES:
         st = state["sources"].setdefault(src["id"], {"seen": [], "fails": 0})
-        try:
-            links = extract(src, fetch(src["url"]))
-            if not links:
-                raise ValueError("頁面沒有抓到任何連結（可能要 JavaScript 才顯示）")
-        except Exception as e:  # noqa: BLE001 — 任何錯誤都記下來，繼續下一個來源
+        links, errors, prev_url = {}, [], st.get("okUrl")
+        for u in dict.fromkeys([prev_url or src["url"], src["url"]] + src.get("alt", [])):
+            try:
+                links = extract(src, fetch(u), u)
+                if links:
+                    st["okUrl"] = u
+                    break
+                errors.append("頁面沒有連結（可能要 JavaScript）")
+            except Exception as e:  # noqa: BLE001 — 換下一個網址
+                errors.append(str(e)[:80])
+        if not links:
+            e = "；".join(dict.fromkeys(errors))
             st["fails"] = st.get("fails", 0) + 1
             st["lastError"] = str(e)[:200]
             status.append({"id": src["id"], "name": src["name"], "ok": False, "error": st["lastError"], "fails": st["fails"]})
             continue
         seen = set(st.get("seen", []))
-        first = not seen
+        first = not seen or (prev_url and prev_url != st["okUrl"])  # 換了網址就重建基準，避免整頁誤報
         fresh = [(u, t) for u, t in links.items() if u not in seen]
         if first:
             baseline.append(src["name"])
