@@ -1,0 +1,50 @@
+# 每月法規與驗廠標準變動檢查（程式比對，不用 AI 額度）
+# 每月 3 日 金邊 09:17 跑一次；也可以在 Actions 頁面手動按 Run workflow。
+# 有新公告或來源連續讀不到時，開一張 GitHub Issue（GitHub 會寄信通知）；沒事就安靜。
+name: law-watch
+
+on:
+  schedule:
+    - cron: "17 2 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: law-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 檢查來源網站
+        id: watch
+        run: python3 scripts/law_watch.py
+
+      - name: 存回比對記錄
+        run: |
+          git add data/law_watch.json data/law_watch_state.json
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "法規變動檢查：$(TZ=Asia/Phnom_Penh date +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+      - name: 有新公告或異常才開 Issue
+        if: steps.watch.outputs.new_count != '0' || steps.watch.outputs.fail_count != '0' || steps.watch.outputs.all_failed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW: ${{ steps.watch.outputs.new_count }}
+        run: |
+          TITLE="法規變動檢查 $(TZ=Asia/Phnom_Penh date +%F)：新公告 ${NEW} 則"
+          jq -n --arg t "$TITLE" --rawfile b law_watch_report.md '{title:$t, body:$b, labels:["law-watch"]}' \
+            | gh api repos/${{ github.repository }}/issues --input -
