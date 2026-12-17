@@ -339,6 +339,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
   <button class="tb" onclick="goTab('monthly')" id="tb-monthly">📝 <span data-i18n="tab.monthly">月份記錄</span></button>
   <button class="tb" onclick="goTab('library')" id="tb-library">📚 <span data-i18n="tab.library">培訓庫</span></button>
   <button class="tb" onclick="goTab('materials')" id="tb-materials">📘 <span data-i18n="tab.materials">培訓材料</span></button>
+  <button class="tb" onclick="goTab('meetings')" id="tb-meetings">🗓 <span>會議紀錄</span></button>
   <button class="tb" onclick="goTab('yearcmp')" id="tb-yearcmp">📈 <span>年度比對</span></button>
   <button class="tb" onclick="goTab('stats')" id="tb-stats">📊 <span data-i18n="tab.stats">統計概覽</span></button>
   <button class="tb" onclick="goTab('settings')" id="tb-settings">⚙️ <span data-i18n="tab.settings">設定</span></button>
@@ -476,6 +477,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 <!-- ===== SETTINGS ===== -->
 <!-- 2026-11-24 培訓材料（入職手冊、消防／急救教材、廠規） -->
 <div class="pnl" id="tab-materials"></div>
+<div class="pnl" id="tab-meetings"></div>
 
 <div class="pnl" id="tab-settings">
 
@@ -1319,6 +1321,7 @@ function renderActive(){
   else if(S.tab==='stats') renderStats();
   else if(S.tab==='settings') renderSettings();
   else if(S.tab==='materials'&&window.renderMaterials) renderMaterials();
+  else if(S.tab==='meetings'&&window.trMtgRender) trMtgRender();
 }
 
 // =====================================================
@@ -3040,9 +3043,10 @@ if(_nyInp) _nyInp.value=CURRENT_YEAR+1;
 });
 </script>
 <script src="assets/ac_tool_sync.js?v=5"></script>
-<script src="assets/ac_autosync.js?v=4"></script>
+<script src="assets/ac_autosync.js?v=5"></script>
 <script src="assets/training_autosync.js?v=5"></script>
-<script src="assets/training_signin_photo.js?v=20261216"></script>
+<script src="assets/training_signin_photo.js?v=20261217"></script>
+<script src="assets/training_meetings.js?v=20261217"></script>
 <a class="ac-audit-back-btn" href="ac_audit_platform_v1.html">← AC Audit</a><!-- VRT swipe-tabs：左右滑動（手指／滑鼠拖曳）切換分頁，只聽手勢、不改資料 -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js" defer></script>
 <!-- 2026-11-22 介面動效（外掛；拿掉這一行就恢復原樣）：主要按鈕懸停回饋／數字卡 3D 傾斜／頂列毛玻璃／回到頂部。淺色頁面沒有聚光燈；分頁、表格、清單裡的按鈕不套 -->
@@ -3266,8 +3270,9 @@ window.matImport=async f=>{if(!f)return;try{let rows=[];if(/\.json$/i.test(f.nam
   M[kk]=Object.assign({},M[kk]||{},{_k:kk,name,cat:MCAT[r.cat||r.Category]?(r.cat||r.Category):guessCat(name),desc:r.desc||r.Description||'',date:String(r.date||r.Date||''),type:r.type||r.Type||'',driveId:r.driveId||r.DriveId||'',url,mime:r.mime||'',hidden:hid,updatedAt:NOW()})});
  putM(M);renderMaterials();toast(T3('匯入','Imported','នាំចូល')+` +${n} · ${T3('更新','updated','កែ')} ${u}`,'ok')}catch(e){toast(e.message,'err')}document.getElementById('mat-imp').value=''};
 getM();
-if(window.ACAuto&&window.ACTS){try{ACAuto.init({keys:[K],by:'training_mat',badge:false,onPull:function(){if(S.tab==='materials')renderMaterials()}})}catch(e){console.warn('[mat] autosync',e)}}
+if(window.ACAuto&&window.ACTS){try{ACAuto.init({keys:[K,'vrt3_mtg'],by:'training_mat',badge:false,onPull:function(){if(S.tab==='materials')renderMaterials();if(S.tab==='meetings'&&window.trMtgRender)trMtgRender()}})}catch(e){console.warn('[mat] autosync',e)}}
 if((location.hash||'')==='#materials'){setTimeout(()=>{try{goTab('materials')}catch(e){}},300)}
+if((location.hash||'')==='#meetings'){setTimeout(()=>{try{goTab('meetings')}catch(e){}},300)}
 /* 上次沒傳完的：頁面打開 3 秒後自動繼續 */
 setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
 })();

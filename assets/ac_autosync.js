@@ -88,8 +88,17 @@
   function settle(){var s0=st.sig;return rebase().then(function(){var ch=sig()!==s0||st.dirty;applyPull();if(ch){st.dirty=true;clearTimeout(st.t);st.t=setTimeout(function(){run('local')},1200)}})}
   function tick(){if(st.pend){rebase().then(function(){if(st.pend&&(st.opts.onPull?!editing():calm()))settle()});return}var s=sig();if(s!==st.sig){st.sig=s;st.dirty=true;clearTimeout(st.t);st.t=setTimeout(function(){run('local')},st.opts.delay||4000)}}
   var bc=null;
+  /* 2026-12-17：同一頁第二次 init（培訓頁：培訓材料／會議紀錄一次、training_autosync 一次）原本會把第一次的 keys 換掉，
+     材料就不再同步。現在改成把新的 key 加進同一組、回呼兩邊都叫，不再另開一組計時器。 */
+  function chain(f,h){return f&&h?function(){try{f.apply(this,arguments)}finally{h.apply(this,arguments)}}:(h||f)}
   function init(o){
-    o=o||{};st.opts=o;st.keys=(o.keys||[]).slice();st.by=o.by||'tool';st.idb=o.store==='idb';st.sig=sig();
+    o=o||{};
+    if(st.inited){if((o.store==='idb')!==st.idb){console.warn('ACAuto: second init with another store ignored');return}
+      (o.keys||[]).forEach(function(k){if(st.keys.indexOf(k)<0)st.keys.push(k)});
+      var a=st.opts,e1=a.editing,e2=o.editing;
+      st.opts=Object.assign({},a,{onPull:chain(a.onPull,o.onPull),onState:chain(a.onState,o.onState),editing:e1&&e2?function(){return !!(e1()||e2())}:(e2||e1)});
+      st.sig=sig();clearTimeout(st.t2);st.t2=setTimeout(function(){run('open')},o.first||900);return}
+    st.inited=true;st.opts=o;st.keys=(o.keys||[]).slice();st.by=o.by||'tool';st.idb=o.store==='idb';st.sig=sig();
     try{if(g.BroadcastChannel){bc=new BroadcastChannel('ac_auto');bc.onmessage=function(ev){var d=ev.data||{};if(st.idb&&st.keys.indexOf(d.key)>=0){var b={},n={};b[d.key]=d.old;n[d.key]=d.val;pulled(b,n)}}}}catch(e){}
     var go=function(){badge();setTimeout(function(){run('open')},o.first||900);setInterval(tick,2500);
       setInterval(function(){if(document.visibilityState!=='hidden'&&!st.busy)run('poll')},o.poll||90000);
