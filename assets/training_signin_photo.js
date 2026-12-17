@@ -5,7 +5,7 @@
   'use strict';
   var SCAN_SRC = '../ac-ga-exp/shared/vrt-log-scan.js?v=20261216.pf';
   function lang() { try { return typeof LANG !== 'undefined' ? LANG : 'zh'; } catch (_) { return 'zh'; } }
-  function L(zh, en, km) { var l = lang(); return l === 'en' ? en : l === 'km' ? (km || en) : zh; }
+  function L(zh, en, km) { var l = lang(); return l === 'en' ? en : (l === 'km' || l === 'kh') ? (km || en) : zh; }
   function str(v) { return String(v == null ? '' : v).trim().normalize('NFKC'); }
   function norm(v) { var s = str(v).replace(/\s+/g, ''); return /^\d{1,8}$/.test(s) ? s.replace(/^0+(?=\d)/, '') : ''; }
   function script(src) {
