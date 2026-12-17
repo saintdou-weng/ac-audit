@@ -377,6 +377,8 @@ input[type=file]{display:none}
         <span class="tb-title">會議通知解析</span>
         <button class="btn btn-ghost btn-sm" onclick="triggerFile('emlFile')">📎 上傳 .eml / .msg</button>
         <button class="btn btn-primary btn-sm" onclick="openMtgModal()">＋ 手動新增</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer">📷 拍會議紀錄<input type="file" accept="image/*" capture="environment" hidden onchange="dccMtgPhoto(this)"></label>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer">📄 會議紀錄照片／PDF<input type="file" accept="image/*,.pdf,application/pdf" hidden onchange="dccMtgPhoto(this)"></label>
         <input type="file" id="emlFile" accept=".eml,.msg,.txt" onchange="handleEmlFile(this)">
         <span style="font-size:11px;color:var(--text3)">或直接將 .msg 拖入下方框</span>
       </div>
@@ -1374,6 +1376,8 @@ if(S.ext.length||S.docs.length||S.certs.length||S.mtgs.length){
 <script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js" defer></script>
 <script src="assets/ac_tool_sync.js?v=5"></script>
 <script src="assets/ac_autosync.js?v=4"></script>
+<script src="assets/dcc_meeting_photo.js?v=20261217"></script>
+<script>/* 從培訓頁「📨 會議紀錄 →」進來直接開會議頁 */if(location.hash==='#mtgs')try{switchTab('mtgs')}catch(e){}</script>
 <script>/* 自動雲端同步：Audit／Admin OS／PSJHR 開的都是這一頁、同一份資料 */if(window.ACAuto)ACAuto.init({keys:['vrt_dcc_v2'],by:'dcc'});</script>
 <!-- 2026-11-22 介面動效（外掛；拿掉這一行就恢復原樣）：主要按鈕懸停回饋／數字卡 3D 傾斜／頂列毛玻璃／回到頂部。淺色頁面沒有聚光燈；分頁、表格、清單裡的按鈕不套 -->
 <script src="assets/ux_motion.js?v=3" data-btn=".btn,.hbtn,.hd-action,.calc-btn,.topbar-btn,.tbtn,.eb,.ib,.ed-bar button" data-cards=".sum-card,.stat,.stat-card,a.kpi,.qcard" data-nav=".topbar,#header,.top,.app-header,.hdr" data-skip="table,.tabs,nav,.c-act,.status-row,.ed-tools,.ed-add,.ed-tbl,.seg,.period,.sidebar,.ed-menu" defer></script>
