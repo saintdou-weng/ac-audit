@@ -1,0 +1,19 @@
+{
+  "id": "/ac-audit/app/",
+  "name": "AC Audit 稽核平台",
+  "short_name": "Audit",
+  "description": "稽核：評估、WSE／WRAP、法規、DCC、培訓",
+  "lang": "zh-Hant",
+  "start_url": "/ac-audit/ac_audit_platform_v1.html",
+  "scope": "/ac-audit/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdf3e3",
+  "theme_color": "#fdf3e3",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
