@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-vrt-group-fold>
 <head>
+<script src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AC Audit 報告中心 · VRT</title>
@@ -199,7 +200,7 @@ pre.tg{white-space:pre-wrap;word-break:break-word;font-family:var(--f);font-size
   </div>
   <nav class="tabs" id="tabs"></nav>
 </div>
-<main id="main"><div class="card empty">讀取雲端資料中…</div></main>
+<main id="main" data-vrt-fold-root="audit-dashboard" data-vrt-fold-explicit><div class="card empty">讀取雲端資料中…</div></main>
 <div class="mask" id="mask" onclick="closeD()"></div>
 <aside class="drawer" id="drawer"><div class="dh"><div id="dtitle"></div><button class="x" onclick="closeD()">×</button></div><div class="db" id="dbody"></div></aside>
 <div id="toast"></div><div id="tip"></div>
@@ -307,7 +308,7 @@ function render(){
       <h1>${esc(F.headline)}</h1>${F.second?`<div class="second">${esc(F.second)}</div>`:''}
       <div class="tags">${(F.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<button class="tag noprint" style="cursor:pointer;border-style:dashed" onclick="addNote()">＋ 加一句備註到這期報告</button></div>
     </div></div>
-    <div class="kpis">
+    <div class="kpis" data-vrt-fold-kind="cards">
       ${k('s-cert',certLight,'🏅 驗廠證書',F.certs.valid+F.certs.soon,'/'+F.certs.total,F.certs.expired?'過期 '+F.certs.expired+' 張':(F.certs.verify+F.certs.nodate)?'到期日待確認 '+(F.certs.verify+F.certs.nodate)+' 張':F.certs.soon?'90 天內到期 '+F.certs.soon+' 張':'全部有效')}
       ${k('s-audit',lastA?lastA.light:'gray','📋 最近稽核',lastA?esc(lastA.standard):'—','',lastA?esc(lastA.date+' '+(lastA.result||'')):'還沒有記錄')}
       ${k('s-cap',F.caps.overdue?'red':F.caps.open?'yellow':'green','🛠 未結缺失',F.caps.open,'項',F.caps.overdue?'過期 '+F.caps.overdue+' 項'+(F.caps.repeat?'・重複 '+F.caps.repeat:''):F.caps.total?'已結 '+F.caps.closed+' 項':'沒有缺失記錄')}
@@ -328,7 +329,7 @@ function render(){
   /* 稽核 */
   const AA=allAudits();
   h+=`<section id="s-audit"><div class="h"><h2>📋 稽核結果</h2><span class="sub">各標準最近一次 ＋ 2024 年至今的時間軸</span></div>
-  <div class="acards">${F.audits.last.map(a=>`<div class="acard ${a.light}" onclick="openAudit('${esc(a.id)}')"><div class="s">${esc(a.standard)}</div><div class="res">${ICON[a.light]} ${esc(a.result||'結果待補')}</div><div class="m num">${esc(a.date)}${a.ncCount!=null?'・缺失 '+a.ncCount+' 項':''}</div><div class="m">${esc(a.firm||'')}</div></div>`).join('')||'<div class="card empty">還沒有稽核記錄</div>'}</div>
+  <div class="acards" data-vrt-fold-kind="cards">${F.audits.last.map(a=>`<div class="acard ${a.light}" onclick="openAudit('${esc(a.id)}')"><div class="s">${esc(a.standard)}</div><div class="res">${ICON[a.light]} ${esc(a.result||'結果待補')}</div><div class="m num">${esc(a.date)}${a.ncCount!=null?'・缺失 '+a.ncCount+' 項':''}</div><div class="m">${esc(a.firm||'')}</div></div>`).join('')||'<div class="card empty">還沒有稽核記錄</div>'}</div>
   <div class="card" style="margin-top:12px">${auditTimeline(AA)}</div>
   ${F.audits.upcoming.length?`<div class="card" style="margin-top:12px"><h4 style="margin:0 0 8px;font-size:13px">📅 接下來</h4><table class="tb"><tbody>${F.audits.upcoming.slice(0,8).map(u=>`<tr><td class="num" style="white-space:nowrap">${esc(u.date)}</td><td>${esc(u.what)}</td><td class="r">${pill(u.days<=30?'red':u.days<=90?'yellow':'gray',u.days+' 天')}</td></tr>`).join('')}</tbody></table></div>`:''}</section>`;
   /* 缺失 */
@@ -342,11 +343,11 @@ function render(){
   cs.forEach(t=>{if(t.category!==cat){cat=t.category;mx+=`<tr><td class="cat" colspan="13">${esc(cat||'')}</td></tr>`}
     mx+=`<tr><td class="n" onclick="openCourse(${+t.id})" title="${esc(t.nameEN||'')}">${esc(t.nameZH||t.nameEN)}</td>${Array.from({length:12},(_,i)=>{const m=i+1,c=+(t.months[m]||t.months[String(m)]||0),late=(c===1&&m<T.thisMonth);return `<td class="c s${c}${late?' late':''}" data-tip="${esc(t.nameZH||t.nameEN)}<br>${m} 月：${['沒排','計劃','已上','延後','取消'][c]}${late?'（過期未上）':''}">${['','計','✓','延','✕'][c]}</td>`}).join('')}</tr>`});
   h+=`<section id="s-train"><div class="h"><h2>🎓 培訓</h2><span class="sub">${T.year} 年・${T.courses} 門課・記錄到 ${esc(T.lastRecord||'—')}</span><span class="sp"></span><a class="ib noprint" style="text-decoration:none;display:inline-grid;place-items:center" href="vrt_training_v1.html">開培訓管理 →</a></div>
-  <div class="grid g2"><div class="card"><h4 style="margin:0 0 6px;font-size:13px">每月計劃 vs 完成（門數）</h4>${trainChart(T)}</div>
+  <div class="grid g2" data-vrt-fold-kind="charts"><div class="card"><h4 style="margin:0 0 6px;font-size:13px">每月計劃 vs 完成（門數）</h4>${trainChart(T)}</div>
   <div class="card"><h4 style="margin:0 0 6px;font-size:13px">每月參訓人次</h4>${attendChart(T)}
     <h4 style="margin:14px 0 6px;font-size:13px">各類別年度完成率</h4>${T.byCat.map(c=>{const p=c.plan?Math.round(c.done/c.plan*100):0;return `<div style="display:grid;grid-template-columns:74px 1fr 78px;gap:8px;align-items:center;font-size:12.5px;margin:5px 0"><b>${esc(c.cat)}</b><div class="bar" data-tip="${esc(c.cat)}：應上 ${c.plan}、已上 ${c.done}"><i style="width:${p}%;background:${p>=90?'var(--good)':p>=60?'var(--warn)':'var(--crit)'}"></i></div><span class="num r">${c.done}/${c.plan}・${p}%</span></div>`}).join('')}</div></div>
   ${T.overdue.length?`<div class="card" style="margin-top:12px;border-left:5px solid var(--warn)"><h4 style="margin:0 0 8px;font-size:13px">⏳ 排了沒上、也還沒補的課（${T.overdue.length} 門）</h4><div class="tags" style="margin:0">${T.overdue.map(o=>`<span class="tag" style="cursor:pointer" onclick="openCourse(${+o.id})">${esc(o.name)}・<b>${o.months.join('、')} 月</b>沒上</span>`).join('')}</div></div>`:''}
-  <div class="card" style="margin-top:12px"><h4 style="margin:0 0 8px;font-size:13px">年度計劃表（紅框＝過了月份還沒上）</h4><div class="mx-wrap"><table class="mx"><thead><tr><th style="text-align:left">課程</th>${Array.from({length:12},(_,i)=>`<th class="${i+1===T.thisMonth?'cur':''}">${i+1}月</th>`).join('')}</tr></thead><tbody>${mx||'<tr><td class="empty" colspan="13">還沒有培訓計劃</td></tr>'}</tbody></table></div>
+  <div class="card" style="margin-top:12px"><h4 style="margin:0 0 8px;font-size:13px">年度計劃表（紅框＝過了月份還沒上）</h4><div class="mx-wrap" data-vrt-fold-kind="list"><table class="mx"><thead><tr><th style="text-align:left">課程</th>${Array.from({length:12},(_,i)=>`<th class="${i+1===T.thisMonth?'cur':''}">${i+1}月</th>`).join('')}</tr></thead><tbody>${mx||'<tr><td class="empty" colspan="13">還沒有培訓計劃</td></tr>'}</tbody></table></div>
   <div class="legend"><span><i class="sw" style="background:var(--plan)"></i>計劃</span><span><i class="sw" style="background:var(--good)"></i>已上 ✓</span><span><i class="sw" style="background:var(--warn)"></i>延後</span><span><i class="sw" style="background:var(--gray)"></i>取消 ✕</span><span class="muted">點課名看這門課歷次上課記錄</span></div></div>
   <div class="card" style="margin-top:12px"><h4 style="margin:0 0 8px;font-size:13px">${esc(P.label)} 的場次（${T.period.sessions} 場・${T.period.attendees} 人次）</h4>${T.period.list.length?`<div style="overflow-x:auto"><table class="tb"><thead><tr><th>日期</th><th>課程</th><th>講師</th><th>對象</th><th>時間</th><th class="r">人數</th><th>照片</th></tr></thead><tbody>${T.period.list.map(r=>`<tr class="click" style="cursor:pointer" onclick="openSession('${esc(r.month)}','${esc(r.id)}')"><td class="num" style="white-space:nowrap">${esc(ACR.mdw(r.date))}</td><td><b>${esc(r.subject)}</b>${r.external?' '+pill('blue','外訓'):''}</td><td>${esc(r.trainer)}</td><td>${esc(r.participant)}</td><td class="num">${esc(r.time)}</td><td class="r num"><b>${r.attendees}</b></td><td>${r.photos?'📷 '+r.photos:'<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">這段期間沒有培訓記錄</div>'}</div>${trGallery(T.period.list)}</section>`;
   /* 異動 */
