@@ -199,7 +199,7 @@ pre.tg{white-space:pre-wrap;word-break:break-word;font-family:var(--f);font-size
     <button class="ib" id="langBtn" onclick="setLang(LANG==='en'?'zh':'en')" title="中文 / English" style="font-weight:700">EN</button>
     <button class="ib pri" onclick="sendReport()" id="sendBtn">✈ 發到群組</button>
   </div>
-  <div data-vrt-menu-dock="audit-report-nav"></div><nav class="tabs" id="tabs" data-vrt-menu-order="audit-report-nav"></nav>
+  <div data-vrt-compact-dock data-vrt-menu-dock="audit-report-nav"></div><nav class="tabs" id="tabs" data-vrt-menu-order="audit-report-nav"></nav>
 </div>
 <main id="main" data-vrt-fold-root="audit-dashboard" data-vrt-fold-explicit><div class="card empty">讀取雲端資料中…</div></main>
 <div class="mask" id="mask" onclick="closeD()"></div>
@@ -455,5 +455,6 @@ refresh();
 <script src="assets/ux_motion.js?v=3" data-btn=".btn,.hbtn,.hd-action,.calc-btn,.topbar-btn,.tbtn,.eb,.ib,.ed-bar button" data-cards=".sum-card,.stat,.stat-card,a.kpi,.qcard" data-nav=".topbar,#header,.top,.app-header,.hdr" data-skip="table,.tabs,nav,.c-act,.status-row,.ed-tools,.ed-add,.ed-tbl,.seg,.period,.sidebar,.ed-menu" defer></script>
 <script src="https://saintdou-weng.github.io/PSJERP/music.js?v=2.30" defer></script>
 <script src="https://saintdou-weng.github.io/ac-admin/shared/legible.js?v=1.2.0" async></script>
+<script src="shared/vrt-compact-order-v1.js?v=20261219.4" defer></script>
 </body>
 </html>
