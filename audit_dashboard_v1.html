@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW" data-vrt-group-fold>
+<html lang="zh-TW" data-vrt-group-fold data-vrt-local-menu-order>
 <head>
 <script src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1" defer></script>
 <meta charset="UTF-8">
@@ -183,6 +183,7 @@ pre.tg{white-space:pre-wrap;word-break:break-word;font-family:var(--f);font-size
 @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.lamp{display:none}.hero h1{font-size:18px}.brand small{display:none}.fi{grid-template-columns:54px 22px 1fr}main{padding:12px 10px 90px}.top-in{padding:8px 10px 0}}
 @media print{.top,.ib,.mask,.drawer,#toast,.noprint{display:none!important}body{background:#fff}main{max-width:none;padding:0}.card{box-shadow:none;break-inside:avoid}section{break-inside:avoid}}
 </style>
+<script src="https://saintdou-weng.github.io/ac-admin/shared/vrt-local-menu-order-v1.js?v=20261219.1" defer></script>
 </head>
 <body>
 <div class="top">
@@ -198,7 +199,7 @@ pre.tg{white-space:pre-wrap;word-break:break-word;font-family:var(--f);font-size
     <button class="ib" id="langBtn" onclick="setLang(LANG==='en'?'zh':'en')" title="中文 / English" style="font-weight:700">EN</button>
     <button class="ib pri" onclick="sendReport()" id="sendBtn">✈ 發到群組</button>
   </div>
-  <nav class="tabs" id="tabs"></nav>
+  <div data-vrt-menu-dock="audit-report-nav"></div><nav class="tabs" id="tabs" data-vrt-menu-order="audit-report-nav"></nav>
 </div>
 <main id="main" data-vrt-fold-root="audit-dashboard" data-vrt-fold-explicit><div class="card empty">讀取雲端資料中…</div></main>
 <div class="mask" id="mask" onclick="closeD()"></div>
@@ -297,7 +298,7 @@ function render(){
   document.querySelectorAll('#kindSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===KIND));
   $('#plabel').textContent=P.label;$('#nextBtn').disabled=P.to>=todayStr();
   const isCur=P.from<=todayStr()&&P.to>=todayStr();
-  $('#tabs').innerHTML=[['sum','總覽',''],['cert','證書',F.certs.verify+F.certs.nodate+F.certs.expired||''],['audit','稽核',''],['cap','缺失',F.caps.open||''],['train','培訓',T.overdue.length||''],['law','法規',LAW.items.length||''],['feed','異動',(F.updatesAll||[]).length?'':''],['hist','歷史報告',HIST.length||'']].map((t,i)=>`<a href="#s-${t[0]}" class="${i===0?'on':''}">${t[1]}${t[2]!==''?`<span class="c ${['cert','cap'].includes(t[0])&&t[2]?'r':''}">${t[2]}</span>`:''}</a>`).join('');
+  $('#tabs').innerHTML=[['sum','總覽',''],['cert','證書',F.certs.verify+F.certs.nodate+F.certs.expired||''],['audit','稽核',''],['cap','缺失',F.caps.open||''],['train','培訓',T.overdue.length||''],['law','法規',LAW.items.length||''],['feed','異動',(F.updatesAll||[]).length?'':''],['hist','歷史報告',HIST.length||'']].map((t,i)=>`<a href="#s-${t[0]}" data-vrt-menu-key="${t[0]}" ${t[0]==='hist'?'data-vrt-menu-fixed':''} class="${i===0?'on':''}">${t[1]}${t[2]!==''?`<span class="c ${['cert','cap'].includes(t[0])&&t[2]?'r':''}">${t[2]}</span>`:''}</a>`).join('');
   const mo=T.mo||{plan:0,done:0,cancel:0,wait:0,post:0,pct:null};
   const lastA=F.audits.last[0];
   const k=(href,light,l,v,unit,d)=>`<a class="kpi ${light}" href="#${href}"><div class="l">${l}</div><div class="v num">${v}<small>${unit||''}</small></div><div class="d">${d}</div></a>`;
@@ -359,7 +360,7 @@ function render(){
   <div class="foot">資料日期：培訓記錄到 ${esc(F.dataDates.training||'—')}｜稽核資料 ${esc(F.dataDates.audit||'—')}｜✅ 數字由系統計算，和 Telegram 報告同一套算法</div>`;
   $('#main').innerHTML=h;spy();
 }
-function spy(){const links=[...document.querySelectorAll('#tabs a')];const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function spy(){const pairs=[...document.querySelectorAll('#tabs a')].map(a=>[a,document.querySelector(a.getAttribute('href'))]).filter(x=>x[1]).sort((a,b)=>a[1]===b[1]?0:(a[1].compareDocumentPosition(b[1])&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1);const links=pairs.map(x=>x[0]),secs=pairs.map(x=>x[1]);
   window.onscroll=()=>{let cur=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<140)cur=i});links.forEach((a,i)=>a.classList.toggle('on',i===cur))}}
 
 /* ── 側邊資訊頁 ── */
