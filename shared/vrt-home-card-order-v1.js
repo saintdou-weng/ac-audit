@@ -65,7 +65,7 @@ pick.onchange=()=>{selected=pick.value;notice='';paint();};
  const rail=elem('div');rail.className='vrt-drag-rail';rail.setAttribute('aria-label','拖曳卡片');grid.append(rail);
  const handles=new Map();
  function updateHandles(){
-   rail.hidden=!editing||!visibleNow();
+   const hide=!editing||!visibleNow();if(rail.hidden!==hide)rail.hidden=hide;
    if(rail.hidden)return;
    const rect=grid.getBoundingClientRect();
    const list=cards(),active=new Set(list.map(id));
