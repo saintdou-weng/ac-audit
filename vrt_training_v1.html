@@ -588,7 +588,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
       <button class="btn btn-w" onclick="archiveAndNewYear()">🔄 <span data-i18n="set.year.btn">切換年度檢視</span></button>
     </div>
     <div style="margin-top:8px;font-size:11px;color:var(--muted)" id="year-hint-sub" data-i18n="set.year.hint">
-      ⚠ 此操作會清除月份記錄並重置月份計劃狀態（計劃項目結構保留）。操作前請確保已備份。
+      切換年度不會寫入、清除或重置任何記錄。
     </div>
   </div>
 
@@ -929,7 +929,7 @@ const DICT={
   'set.year.ttl':{zh:'新年度設定',en:'New Year Setup'},
   'set.year.label':{zh:'目標年度',en:'Target Year'},
   'set.year.btn':{zh:'切換年度檢視',en:'Open year view'},
-  'set.year.hint':{zh:'⚠ 此操作會清除月份記錄並重置月份計劃狀態（計劃項目結構保留）。操作前請確保已備份。',en:'⚠ This will clear monthly records and reset month plan status (training items kept). Backup first.'},
+  'set.year.hint':{zh:'切換年度不會寫入、清除或重置任何記錄。',en:'Switching years does not write, clear or reset any records.'},
   'set.gas.copy':{zh:'📋 複製程式碼',en:'📋 Copy Code'},
   'stor.info':{zh:'本地儲存',en:'Local Storage'},
   // MODAL - TRAINING
@@ -1069,13 +1069,13 @@ const STATUS_KH=['—','ផែនការ','បានធ្វើ','លើក�
 const STATUS_S_KH=['','P','✓','L','✕'];
 
 function VY(){return window.__VY||CURRENT_YEAR}
-function trYearList(){const now=+new Intl.DateTimeFormat('en',{timeZone:'Asia/Phnom_Penh',year:'numeric'}).format(new Date());const set=new Set([2025,2026,2027,CURRENT_YEAR,CURRENT_YEAR-1,CURRENT_YEAR-2,now,now+1]);Object.keys(S.records||{}).forEach(k=>{if(/^20\d\d-/.test(k))set.add(+k.slice(0,4))});for(const t of S.trainings||[])for(const y of Object.keys(t.months?._years||{}))if(/^20\d\d$/.test(y))set.add(+y);try{for(let i=0;i<localStorage.length;i++){const m=/^vrt3_archive_(20\d\d)$/.exec(localStorage.key(i)||'');if(m)set.add(+m[1]);}}catch(_){}return [...set].sort((a,b)=>b-a)}
+function trYearList(){const now=+new Intl.DateTimeFormat('en',{timeZone:'Asia/Phnom_Penh',year:'numeric'}).format(new Date());const set=new Set([2025,2026,2027,CURRENT_YEAR,CURRENT_YEAR-1,CURRENT_YEAR-2,now,now+1,VY()]);Object.keys(S.records||{}).forEach(k=>{if(/^20\d\d-/.test(k))set.add(+k.slice(0,4))});for(const t of S.trainings||[])for(const y of Object.keys(t.months?._years||{}))if(/^20\d\d$/.test(y))set.add(+y);try{for(let i=0;i<localStorage.length;i++){const m=/^vrt3_archive_(20\d\d)$/.exec(localStorage.key(i)||'');if(m)set.add(+m[1]);}}catch(_){}return [...set].sort((a,b)=>b-a)}
 function trArchive(y){try{return JSON.parse(localStorage.getItem('vrt3_archive_'+y)||'null')}catch(_){return null}}
 function trArchivedRecords(key){return Object.prototype.hasOwnProperty.call(S.records||{},key)?null:trArchive(+key.slice(0,4))?.records?.[key]||null}
 function trYearRecords(key){return S.records[key]||trArchivedRecords(key)||[]}
 function trMonths(t,y=VY()){const v=t?.months||{};return y===CURRENT_YEAR?v:(v._years?.[y]||{})}
 function trMatrixRows(y){if(y===CURRENT_YEAR)return S.trainings;const a=trArchive(y)?.trainings;return Array.isArray(a)&&a.length?a:S.trainings.filter(t=>t.months?._years?.[y])}
-function trSetYear(y){if(!trYearList().includes(+y))return;window.__VY=+y;renderActive()}
+function trSetYear(y){if(!Number.isInteger(+y)||+y<2000||+y>2099)return;window.__VY=+y;renderActive()}
 function trYearSurface(){const y=VY(),sel=document.getElementById('tr-plan-year'),note=document.getElementById('tr-plan-note');if(!sel||!note)return;
  sel.setAttribute('aria-label',LANG==='zh'?'計劃年度':LANG==='km'?'ឆ្នាំផែនការ':'Plan year');sel.replaceChildren(...trYearList().map(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;return o}));sel.value=y;
  note.textContent=y===CURRENT_YEAR?'':trMatrixRows(y).length?(LANG==='zh'?'歷史／其他年度計劃唯讀，原資料保留。':LANG==='km'?'ផែនការឆ្នាំផ្សេងសម្រាប់មើលប៉ុណ្ណោះ។':'Historical / other-year plan is read-only.'): (LANG==='zh'?'這個年度目前沒有已載入的正式計劃；不套用其他年度。':LANG==='km'?'មិនមានផែនការដែលបានផ្ទុកសម្រាប់ឆ្នាំនេះទេ។':'No authoritative plan loaded for this year; another year is not substituted.');
