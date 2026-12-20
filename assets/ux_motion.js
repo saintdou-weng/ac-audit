@@ -107,3 +107,6 @@ if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',boot,{once:tru
 (function(){if(!/\/(?:ac-hra-pay|ac-hra-portal|ac-gascheck|ac-gas-sec|ac-ga-exp|ac-audit|vrt-prod|PSJHR)\//i.test(location.pathname)||window.VRTSurface14||document.querySelector('script[src*="vrt-surface-v14.js"]'))return;let x=document.createElement('script');x.src='https://saintdou-weng.github.io/ac-hra-pay/shared/vrt-surface-v14.js?v=20261209.4';x.defer=true;(document.head||document.documentElement).append(x)})();
 
 (function(){if(document.querySelector('script[src*="vrt-motion-preferences.js"]'))return;const x=document.createElement('script');x.src='https://saintdou-weng.github.io/ac-hra-pay/shared/vrt-motion-preferences.js?v=20261209.4';document.head.append(x)})();
+
+/* Scoped compact toolbar on existing PSJ layouts. */
+(()=>{const d=document,id='psj-compact-tools-loader-v1';if(window.top!==window.self||d.getElementById(id)||new URLSearchParams(location.search).has('qr'))return;const s=d.createElement('script');s.id=id;s.src='/ac-admin/shared/psj-compact-tools-v1.js?v=20261220.1';s.defer=true;(d.head||d.documentElement).append(s);})();
