@@ -316,7 +316,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 <div class="hdr" data-training-header>
   <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" focusable="false" data-psj-w style="display:inline-block;vertical-align:middle;flex:none"><circle cx="32" cy="32" r="29" fill="#14385c" stroke="#78a8cb" stroke-width="2"/><path d="M14.5 22.5 23.2 43 32 28.6 40.8 43 49.5 22.5" fill="none" stroke="#fff" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="hdr-info">
-    <a href="vrt_prod_training_v1.html" style="font-size:11px;margin-right:8px;color:var(--accent)">🏭 生產／驗廠培訓 →</a><a href="vrt_external_v1.html?from=hr" style="font-size:11px;margin-right:8px;color:var(--accent)">🤝 外部培訓・政府查驗 →</a><a href="VRT_DCC_v2.html#mtgs" style="font-size:11px;margin-right:8px;color:var(--accent)">📨 會議紀錄 →</a><div class="hdr-title" id="ht">PSJ 人資培訓計劃系統</div>
+    <a data-tr-audit-link href="vrt_prod_training_v1.html" style="font-size:11px;margin-right:8px;color:var(--accent)">🏭 生產／驗廠培訓 →</a><a id="tr-external-link" href="vrt_external_v1.html?from=hr" style="font-size:11px;margin-right:8px;color:var(--accent)">🤝 外部培訓・政府查驗 →</a><a data-tr-audit-link href="VRT_DCC_v2.html#mtgs" style="font-size:11px;margin-right:8px;color:var(--accent)">📨 會議紀錄 →</a><div class="hdr-title" id="ht">PSJ 人資培訓計劃系統</div>
     <div class="hdr-sub" id="hs">2026</div>
   </div>
   <div class="hdr-sp"></div>
@@ -349,6 +349,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 
 <!-- ===== MATRIX ===== -->
 <div class="pnl on" id="tab-matrix">
+  <div class="tr-year-bar"><select id="tr-plan-year" onchange="trSetYear(this.value)" aria-label="Plan year"></select><span id="tr-plan-note" role="status"></span></div>
   <div class="ph"><h2>年度培訓計劃矩陣</h2><p id="ph-matrix-p">列印：<span id="ph-matrix-ts"></span></p></div>
   <div class="tbr">
     <div class="flt" id="mflt">
@@ -361,10 +362,10 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
       <button class="fb" onclick="filterM('Environment')" id="fm-Env" data-i18n="cat.Environment">環境</button>
     </div>
     <div class="tbr-r">
-      <button class="btn" onclick="openImport('matrix')">⬆ <span data-i18n="btn.import">匯入</span></button>
-      <button class="btn" onclick="exportMatrix()">⬇ <span data-i18n="btn.export">匯出 CSV</span></button>
+      <button class="btn" data-tr-current-plan onclick="openImport('matrix')">⬆ <span data-i18n="btn.import">匯入</span></button>
+      <button class="btn" data-tr-current-plan onclick="exportMatrix()">⬇ <span data-i18n="btn.export">匯出 CSV</span></button>
       <button class="btn" onclick="doPrint('matrix')">🖨 <span data-i18n="btn.print">列印</span></button>
-      <button class="btn btn-p" onclick="openTraining()">＋ <span data-i18n="btn.add.training">新增培訓</span></button>
+      <button class="btn btn-p" data-tr-current-plan onclick="openTraining()">＋ <span data-i18n="btn.add.training">新增培訓</span></button>
     </div>
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:9px;font-size:11px;color:var(--txt2)">
@@ -576,15 +577,15 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
   <div class="set-sec" style="border:1.5px solid var(--sw);background:#fffdf5">
     <div class="set-ttl" style="color:var(--sw)">📅 <span data-i18n="set.year.ttl">新年度設定</span></div>
     <div style="font-size:12px;color:var(--txt2);margin-bottom:12px;line-height:1.7" id="year-note">
-      年底時可使用此功能歸檔目前資料並初始化下一年度的計劃。<br>
-      所有現有培訓項目（含年度月份設定）會保留，月份記錄將歸檔清空。<br>
-      <strong>建議先備份 JSON 後再操作。</strong>
+      在「年度計劃」或「月份記錄」上方也可以選擇查詢年度。<br>
+      選擇年度只切換檢視，不會清空、搬移或覆蓋記錄。<br>
+
     </div>
     <div class="set-row" style="gap:8px;flex-wrap:wrap;align-items:center">
       <label data-i18n="set.year.label" style="min-width:80px">目標年度</label>
       <input type="number" id="new-year-inp" value="2027" min="2025" max="2035"
         style="width:90px;font-size:14px;font-weight:700;text-align:center">
-      <button class="btn btn-w" onclick="archiveAndNewYear()">🔄 <span data-i18n="set.year.btn">歸檔並初始化新年度</span></button>
+      <button class="btn btn-w" onclick="archiveAndNewYear()">🔄 <span data-i18n="set.year.btn">切換年度檢視</span></button>
     </div>
     <div style="margin-top:8px;font-size:11px;color:var(--muted)" id="year-hint-sub" data-i18n="set.year.hint">
       ⚠ 此操作會清除月份記錄並重置月份計劃狀態（計劃項目結構保留）。操作前請確保已備份。
@@ -927,7 +928,7 @@ const DICT={
   'set.reset':{zh:'♻ 重置預設',en:'♻ Reset to Default'},
   'set.year.ttl':{zh:'新年度設定',en:'New Year Setup'},
   'set.year.label':{zh:'目標年度',en:'Target Year'},
-  'set.year.btn':{zh:'歸檔並初始化新年度',en:'Archive & Init New Year'},
+  'set.year.btn':{zh:'切換年度檢視',en:'Open year view'},
   'set.year.hint':{zh:'⚠ 此操作會清除月份記錄並重置月份計劃狀態（計劃項目結構保留）。操作前請確保已備份。',en:'⚠ This will clear monthly records and reset month plan status (training items kept). Backup first.'},
   'set.gas.copy':{zh:'📋 複製程式碼',en:'📋 Copy Code'},
   'stor.info':{zh:'本地儲存',en:'Local Storage'},
@@ -1068,6 +1069,24 @@ const STATUS_KH=['—','ផែនការ','បានធ្វើ','លើក�
 const STATUS_S_KH=['','P','✓','L','✕'];
 
 function VY(){return window.__VY||CURRENT_YEAR}
+function trYearList(){const now=+new Intl.DateTimeFormat('en',{timeZone:'Asia/Phnom_Penh',year:'numeric'}).format(new Date());const set=new Set([2025,2026,2027,CURRENT_YEAR,CURRENT_YEAR-1,CURRENT_YEAR-2,now,now+1]);Object.keys(S.records||{}).forEach(k=>{if(/^20\d\d-/.test(k))set.add(+k.slice(0,4))});for(const t of S.trainings||[])for(const y of Object.keys(t.months?._years||{}))if(/^20\d\d$/.test(y))set.add(+y);try{for(let i=0;i<localStorage.length;i++){const m=/^vrt3_archive_(20\d\d)$/.exec(localStorage.key(i)||'');if(m)set.add(+m[1]);}}catch(_){}return [...set].sort((a,b)=>b-a)}
+function trArchive(y){try{return JSON.parse(localStorage.getItem('vrt3_archive_'+y)||'null')}catch(_){return null}}
+function trArchivedRecords(key){return Object.prototype.hasOwnProperty.call(S.records||{},key)?null:trArchive(+key.slice(0,4))?.records?.[key]||null}
+function trYearRecords(key){return S.records[key]||trArchivedRecords(key)||[]}
+function trMonths(t,y=VY()){const v=t?.months||{};return y===CURRENT_YEAR?v:(v._years?.[y]||{})}
+function trMatrixRows(y){if(y===CURRENT_YEAR)return S.trainings;const a=trArchive(y)?.trainings;return Array.isArray(a)&&a.length?a:S.trainings.filter(t=>t.months?._years?.[y])}
+function trSetYear(y){if(!trYearList().includes(+y))return;window.__VY=+y;renderActive()}
+function trYearSurface(){const y=VY(),sel=document.getElementById('tr-plan-year'),note=document.getElementById('tr-plan-note');if(!sel||!note)return;
+ sel.setAttribute('aria-label',LANG==='zh'?'計劃年度':LANG==='km'?'ឆ្នាំផែនការ':'Plan year');sel.replaceChildren(...trYearList().map(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;return o}));sel.value=y;
+ note.textContent=y===CURRENT_YEAR?'':trMatrixRows(y).length?(LANG==='zh'?'歷史／其他年度計劃唯讀，原資料保留。':LANG==='km'?'ផែនការឆ្នាំផ្សេងសម្រាប់មើលប៉ុណ្ណោះ។':'Historical / other-year plan is read-only.'): (LANG==='zh'?'這個年度目前沒有已載入的正式計劃；不套用其他年度。':LANG==='km'?'មិនមានផែនការដែលបានផ្ទុកសម្រាប់ឆ្នាំនេះទេ។':'No authoritative plan loaded for this year; another year is not substituted.');
+ for(const el of document.querySelectorAll('[data-tr-current-plan]'))el.hidden=y!==CURRENT_YEAR;
+}
+function trReturnContext(){const p=new URLSearchParams(location.search),from=p.get('from');const ctx={hra:['../ac-hra-portal/hra_portal_v2.html','← PSJ 人資平台','← PSJ HRA Portal','← PSJ HR'],gascheck:['../ac-gascheck/ac_gascheck_portal_v1.html','← PSJ 總務檢查','← PSJ GasCheck','← PSJ GasCheck']}[from];if(!ctx)return;
+ document.documentElement.dataset.trainingOrigin=from;
+ for(const el of document.querySelectorAll('a.ac-audit-back-btn')){el.href=ctx[0];el.textContent=ctx[LANG==='zh'?1:LANG==='km'?3:2];}
+ const ext=document.getElementById('tr-external-link');if(ext)ext.href='vrt_external_v1.html?from='+encodeURIComponent(from);
+}
+
 function months(){return LANG==='zh'?MONTHS_ZH:LANG==='en'?MONTHS_EN:MONTHS_KH;}
 function monthsS(){return MONTHS_EN;}
 function catN(c){return LANG==='kh'?(CAT_KH[c]||c):LANG==='en'?c:(CAT_ZH[c]||c);}   /* 英文模式顯示英文分類 */
@@ -1314,6 +1333,7 @@ function goSubTab(st){
   if(st==='compare') renderCompare();
 }
 function renderActive(){
+  trReturnContext();
   if(S.tab==='matrix') renderMatrix();
   else if(S.tab==='monthly'){renderPills();renderRecords();if(S.subTab==='compare') renderCompare();}
   else if(S.tab==='library') renderLibrary();
@@ -1332,6 +1352,7 @@ function filterM(cat){
   renderMatrix();
 }
 function renderMatrix(){
+  trYearSurface();const y=VY(),active=y===CURRENT_YEAR,arch=!active&&Array.isArray(trArchive(y)?.trainings)&&trArchive(y).trainings.length;
   const ms=monthsS();
   document.getElementById('mhd').innerHTML=`<tr>
     <th class="tl" style="width:34px">No.</th>
@@ -1345,13 +1366,13 @@ function renderMatrix(){
     <th class="tl" style="min-width:100px">${LANG!=='zh'?'Remarks':'備註'}</th>
     <th class="c-act" style="width:66px"></th>
   </tr>`;
-  const rows=S.trainings.filter(tr=>S.mFilt==='All'||tr.category===S.mFilt);
+  const rows=trMatrixRows(y).filter(tr=>S.mFilt==='All'||tr.category===S.mFilt);
   const bd=document.getElementById('mbd');
   if(!rows.length){bd.innerHTML=`<tr><td colspan="22" style="text-align:center;padding:26px;color:var(--muted)">無培訓項目</td></tr>`;return;}
   bd.innerHTML=rows.map((tr,i)=>{
     const mc=MK.map(m=>{
-      const s=tr.months[m]||0,ss=statusS()[s]||'';
-      return `<td style="text-align:center;padding:3px 1px"><span class="sc-cell s${s}" onclick="cycleS(${tr.id},${m})" title="${status()[s]}">${ss}</span></td>`;
+      const s=(arch?tr.months:trMonths(tr,y))?.[m]||0,ss=statusS()[s]||'';
+      return `<td style="text-align:center;padding:3px 1px"><span class="sc-cell s${s}" ${active?`onclick="cycleS(${tr.id},${m})"`:'aria-disabled="true"'} title="${status()[s]}">${ss}</span></td>`;
     }).join('');
     return `<tr>
       <td style="text-align:center;color:var(--muted);font-size:11px">${i+1}</td>
@@ -1363,14 +1384,14 @@ function renderMatrix(){
       <td style="text-align:center;font-size:10px;color:var(--muted)">${tr.frequency||'—'}</td>
       ${mc}
       <td style="font-size:11px;color:var(--txt2)">${tr.remarks||''}</td>
-      <td class="c-act">
-        <button class="btn btn-sm" onclick="openTraining(${tr.id})">✏</button>
-        <button class="btn btn-sm btn-d" onclick="doDelete('tr',${tr.id})">🗑</button>
+      <td class="c-act">${active?`<button class="btn btn-sm" onclick="openTraining(${tr.id})">✏</button>
+        <button class="btn btn-sm btn-d" onclick="doDelete('tr',${tr.id})">🗑</button>`:''}
       </td>
     </tr>`;
   }).join('');
 }
 function cycleS(id,m){
+  if(VY()!==CURRENT_YEAR)return;
   const tr=S.trainings.find(t=>t.id===id);if(!tr) return;
   tr.months[m]=((tr.months[m]||0)+1)%5;
   save();renderMatrix();
@@ -1383,10 +1404,10 @@ function renderPills(){
   const M=months();
   document.getElementById('mpills').innerHTML=MK.map(m=>{
     const key=`${VY()}-${String(m).padStart(2,'0')}`;
-    const recs=S.records[key]||[];
+    const recs=trYearRecords(key);
     const cnt=recs.length;
     // count unactioned planned items
-    const planItems=S.trainings.filter(tr=>tr.months[m]===1);
+    const planItems=S.trainings.filter(tr=>trMonths(tr)[m]===1);
     const unmatched=planItems.filter(tr=>!recs.some(r=>matchSubj(r.subject,tr)));
     const warn=unmatched.length;
     return `<button class="mp${m===S.month?' on':''}" onclick="pickM(${m})">
@@ -1397,8 +1418,8 @@ function renderPills(){
   }).join('');
   // Update sub-tab counts
   const key=`${VY()}-${String(S.month).padStart(2,'0')}`;
-  const rc=(S.records[key]||[]).length;
-  const planCnt=S.trainings.filter(tr=>tr.months[S.month]>0).length;
+  const rc=(trYearRecords(key)).length;
+  const planCnt=S.trainings.filter(tr=>trMonths(tr)[S.month]>0).length;
   document.getElementById('stb-rec-cnt').textContent=rc||'';
   document.getElementById('stb-cmp-cnt').textContent=planCnt||'';
 }
@@ -1426,11 +1447,11 @@ function trfApply(all){const d=trfVals('trf-dept'),t=trfVals('trf-trainer'),p=tr
   return all.filter(r=>{const pl=trfPlan(r)||{};return trEmpMatch(r,TR_EMP_FILTER)&&ok(d,r.dept)&&ok(t,r.trainer)&&ok(p,r.participant)&&ok(ty,pl.type||'internal')&&ok(c,pl.category);});}
 function renderRecords(){
   trRenderEmployeeHistory();
-  const M=months(),m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,allRecs=S.records[key]||[];
+  const M=months(),m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,allRecs=trYearRecords(key),archive=Boolean(trArchivedRecords(key));
   trfRefill(allRecs);const fi=document.getElementById('tr-emp-filter');if(fi&&document.activeElement!==fi)fi.value=TR_EMP_FILTER;const recs=trfApply(allRecs);
   {const cEl=document.getElementById('trf-count');if(cEl)cEl.textContent=recs.length===allRecs.length?(allRecs.length?allRecs.length+(LANG!=='zh'?' records':' 筆'):''):(LANG!=='zh'?`${recs.length} of ${allRecs.length}`:`${recs.length} / ${allRecs.length} 筆`);}
   const mttl=LANG==='zh'?`${M[m-1]} 培訓記錄`:LANG!=='zh'?`${MONTHS_EN[m-1]} Training Records`:`${M[m-1]} កំណត់ត្រា`;
-  document.getElementById('month-ttl').textContent=mttl;
+  document.getElementById('month-ttl').textContent=VY()+' · '+mttl+(archive?(LANG==='zh'?'（本機歷史歸檔，唯讀）':' (read-only local archive)'):'');
   document.getElementById('ph-monthly-h').textContent=mttl;
   document.getElementById('ph-monthly-p').textContent='列印：'+new Date().toLocaleString('zh-TW',{hour12:false}).slice(0,16);
   document.getElementById('rhd').innerHTML=`<tr>
@@ -1489,9 +1510,8 @@ function renderRecords(){
       <td style="text-align:center;color:var(--sc)">${abs}</td>
       <td style="text-align:center"><span class="${cls}">${rate}%</span></td>
       <td style="font-size:11px;color:var(--muted)">${trfEsc(trEmpNotes(r.remarks))}${trEmpIds(r).length?`<div style="color:var(--txt2)">ID: ${trfEsc(trEmpIds(r).join(', '))}</div>`:''}${(r.evidence&&r.evidence.length)?(window.trPhotoStrip?trPhotoStrip(r):'<div style="color:var(--accent);margin-top:3px">📎 '+r.evidence.length+'</div>'):''}</td>
-      <td>
-        <button class="btn btn-sm" onclick="openRecord('${r.id}')">✏</button>
-        <button class="btn btn-sm btn-d" onclick="doDelete('rc','${r.id}')">🗑</button>
+      <td>${archive?'—':`<button class="btn btn-sm" onclick="openRecord('${r.id}')">✏</button>
+        <button class="btn btn-sm btn-d" onclick="doDelete('rc','${r.id}')">🗑</button>`}
       </td>
     </tr>`;
   }).join('');
@@ -1501,6 +1521,7 @@ function renderRecords(){
 //  COMPARE
 // =====================================================
 function renderCompare(){
+ if(VY()!==CURRENT_YEAR){const v=document.getElementById('stb-records');if(S.subTab==='compare'&&v){goSubTab('records');toast(LANG==='zh'?'其他年度請在年度矩陣查計劃，月份頁只查看實際記錄。':'Use the annual matrix for other years; this page shows actual records only.','warn');}return;}
   const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`;
   const recs=S.records[key]||[];
   const M=months();
@@ -1780,6 +1801,7 @@ function buildMonGrid(){
     </div>`).join('');
 }
 function openTraining(id){
+  if(VY()!==CURRENT_YEAR)return;
   S.editT=id||null;
   document.getElementById('tr-ttl').textContent=id?str('mt.edit'):str('mt.add');
   document.getElementById('e-nzh').classList.remove('on');
@@ -1801,6 +1823,7 @@ function openTraining(id){
   openOv('ov-tr');
 }
 function saveTraining(){
+  if(VY()!==CURRENT_YEAR)return;
   const nzh=gv('f-nzh').trim();
   if(!nzh){document.getElementById('e-nzh').classList.add('on');return;}
   document.getElementById('e-nzh').classList.remove('on');
@@ -1809,7 +1832,7 @@ function saveTraining(){
     nameKH:gv('f-nkh').trim(),trainer:gv('f-trainer').trim(),hours:parseFloat(gv('f-hrs'))||1,
     traineeZH:gv('f-tzh').trim(),traineeEN:gv('f-ten').trim(),frequency:gv('f-freq').trim(),
     remarks:gv('f-rem').trim(),outlineZH:gv('f-ozh').trim(),outlineEN:gv('f-oen').trim(),months};
-  if(S.editT){const idx=S.trainings.findIndex(t=>t.id===S.editT);if(idx>-1) S.trainings[idx]={...S.trainings[idx],...data};}
+  if(S.editT){const idx=S.trainings.findIndex(t=>t.id===S.editT);if(idx>-1) S.trainings[idx]={...S.trainings[idx],...data,months:{...S.trainings[idx].months,...data.months}};}
   else S.trainings.push({id:Math.max(...S.trainings.map(t=>t.id),0)+1,...data});
   save();closeOv('ov-tr');renderMatrix();toast(str('toast.saved'),'ok');
 }
@@ -1884,6 +1907,7 @@ async function trEmpImport(input){const file=input.files?.[0];input.value='';if(
 
 let REC_EVIDENCE=[];
 function openRecord(id, preFillTrId){
+  const key=`${VY()}-${String(S.month).padStart(2,'0')}`;if(trArchivedRecords(key)){toast(LANG==='zh'?'本機歷史歸檔唯讀':'The local archive is read-only','warn');return;}
   S.editR=id||null;
   document.getElementById('rec-ttl').textContent=id?str('mr.edit'):str('mr.add');
   document.getElementById('e-subj').classList.remove('on');
@@ -1902,7 +1926,7 @@ function openRecord(id, preFillTrId){
     sv('r-part',r.participant||'');sv('r-att',r.attendees||0);sv('r-abs',r.absences||0);sv('r-rem',trEmpNotes(r.remarks));sv('r-emp-ids',trEmpIds(r).join(', '));REC_EVIDENCE=Array.isArray(r.evidence)?r.evidence.slice():[];
   }else{
     ['r-subj','r-dept','r-trainer','r-time','r-dur','r-part','r-rem'].forEach(i=>sv(i,''));
-    sv('r-date',today);sv('r-att',0);sv('r-abs',0);sv('r-emp-ids','');REC_EVIDENCE=[];
+    sv('r-date',today.startsWith(key+'-')?today:key+'-01');sv('r-att',0);sv('r-abs',0);sv('r-emp-ids','');REC_EVIDENCE=[];
     // Pre-fill from plan if trId given
     if(preFillTrId){
       const tr=S.trainings.find(t=>t.id===parseInt(preFillTrId));
@@ -1956,6 +1980,8 @@ function saveRecord(){
     date:gv('r-date'),time:gv('r-time').trim(),duration:gv('r-dur').trim(),
     participant:gv('r-part').trim(),attendees:att,absences:abs,remarks:trEmpPack(gv('r-rem'),ids),evidence:(REC_EVIDENCE||[]).slice()};
   const key=`${VY()}-${String(S.month).padStart(2,'0')}`;
+  if(trArchivedRecords(key))return;
+  if(!data.date.startsWith(key+'-')){toast(LANG==='zh'?'培訓日期須屬於目前選取的年／月':'The date must match the selected year and month','warn');return;}
   if(!S.records[key]) S.records[key]=[];
   const dup=S.records[key].find(r=>r.id!==S.editR && r.subject===data.subject && (r.date||'')===(data.date||'') && (r.trainer||'')===(data.trainer||''));
   if(dup){toast(LANG!=='zh'?'Duplicate record blocked (same subject/date/trainer)':'已阻止重複記錄：相同課程＋日期＋講師','warn');return;}
@@ -1967,7 +1993,7 @@ function saveRecord(){
   }
   const markDone=document.getElementById('r-mark-done').checked;
   const trId=parseInt(document.getElementById('r-mark-done').dataset.trId);
-  if(markDone&&trId){const tr=S.trainings.find(t=>t.id===trId);if(tr) tr.months[S.month]=2;}
+  if(markDone&&trId&&VY()===CURRENT_YEAR){const tr=S.trainings.find(t=>t.id===trId);if(tr) tr.months[S.month]=2;}
   save();closeOv('ov-rec');renderRecords();renderPills();
   if(S.subTab==='compare') renderCompare();
   if(markDone) renderMatrix();
@@ -2337,7 +2363,7 @@ function exportMatrix(){
   csvDown([h,...rows],'VRT_Training_Matrix_2026.csv');toast(str('toast.exported'),'ok');
 }
 function exportMonthly(asExcel=false){
-  const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,recs=trfApply(S.records[key]||[]);
+  const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,recs=trfApply(trYearRecords(key));
   const h=['No.','Subject','Dept.','Trainer','Date','Time','Duration','Participant','Attendees','Absences','Rate%','Remarks','Employee IDs'];
   const rows=recs.map((r,i)=>{const rate=r.attendees>0?Math.round(((r.attendees-(r.absences||0))/r.attendees)*100):100;return[i+1,r.subject,r.dept,r.trainer,r.date,r.time,r.duration,r.participant,r.attendees,r.absences||0,rate+'%',trEmpNotes(r.remarks),trEmpIds(r).join(', ')];});
   if(asExcel){if(!window.XLSX){toast('Excel library unavailable','err');return;}const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([h,...rows]);ws['!cols']=h.map((x,i)=>({wch:i===1?45:i===11||i===12?40:17}));XLSX.utils.book_append_sheet(wb,ws,'Training');XLSX.writeFile(wb,`VRT_Records_${VY()}-${String(m).padStart(2,'0')}.xlsx`);}else csvDown([h,...rows],`VRT_Records_${VY()}-${String(m).padStart(2,'0')}.csv`);toast(str('toast.exported'),'ok');
@@ -2352,7 +2378,7 @@ function csvDown(rows,fn){
 // =====================================================
 function doPrint(target){
   const ts=new Date().toLocaleString('zh-TW',{hour12:false}).slice(0,16);
-  document.getElementById('ph-h2').textContent={matrix:'VRT 年度培訓計劃矩陣 ${CURRENT_YEAR}',monthly:`VRT 月份培訓記錄 ${VY()}-${String(S.month).padStart(2,'0')}`,compare:`VRT 月份計劃對比 ${VY()}-${String(S.month).padStart(2,'0')}`}[target]||'VRT';
+  document.getElementById('ph-h2').textContent={matrix:`VRT 年度培訓計劃矩陣 ${VY()}`,monthly:`VRT 月份培訓記錄 ${VY()}-${String(S.month).padStart(2,'0')}`,compare:`VRT 月份計劃對比 ${VY()}-${String(S.month).padStart(2,'0')}`}[target]||'VRT';
   document.getElementById('ph-p').textContent='列印時間：'+ts+' | Vantage River Textiles';
   if(target==='compare') goSubTab('compare');
   else if(target==='monthly') goSubTab('records');
@@ -2479,6 +2505,7 @@ function restoreJSON(inp){
 //  TELEGRAM SUMMARY
 // =====================================================
 async function sendTgSummary(){
+  if(VY()!==CURRENT_YEAR){toast(LANG==='zh'?'其他年度不發送目前年度的計劃摘要':'Current-year plan summaries cannot be sent for another year','warn');return;}
   const {gasUrl}=getCfg();
   if(!gasUrl){toast(str('toast.tg.nocfg'),'warn');return;}
   const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`;
@@ -2957,44 +2984,7 @@ function toast(msg,type='info'){
 // =====================================================
 //  YEAR CHANGE
 // =====================================================
-function archiveAndNewYear(){
-  const targetYear=parseInt(document.getElementById('new-year-inp').value)||2027;
-  const currentYear=CURRENT_YEAR||2026;
-  if(targetYear<=currentYear){
-    toast(LANG!=='zh'?`Target year must be after ${currentYear}`:`目標年度必須大於 ${currentYear}`,'err');
-    return;
-  }
-  const recCount=Object.values(S.records).reduce((a,b)=>a+b.length,0);
-  const warningMsg=LANG!=='zh'?`Archive ${currentYear} and initialize ${targetYear}?\n\n• Training items (${S.trainings.length}) → KEPT\n• Month plan statuses → RESET to blank\n• Monthly records (${recCount} entries) → CLEARED\n\nPlease backup first!`
-    :`確定要歸檔 ${currentYear} 年並初始化 ${targetYear} 年？\n\n• 培訓項目（${S.trainings.length}筆）→ 保留\n• 月份計劃狀態 → 重置為空白\n• 月份記錄（${recCount}筆）→ 清空\n\n請確認已備份後再操作！`;
-  doConfirm(warningMsg,()=>{
-    // 1. Archive to localStorage
-    try{
-      localStorage.setItem(`vrt3_archive_${currentYear}`,JSON.stringify({
-        year:currentYear,trainings:clone(S.trainings),records:clone(S.records),
-        archivedAt:new Date().toISOString()
-      }));
-    }catch(e){}
-    // 2. Reset all month plan statuses (keep training items, clear month status)
-    S.trainings.forEach(tr=>{
-      const m={};MK.forEach(n=>m[n]=0);tr.months=m;
-    });
-    // 3. Clear monthly records
-    S.records={};
-    // 4. Update year
-    CURRENT_YEAR=targetYear;
-    try{localStorage.setItem('vrt3_year',String(targetYear));}catch(e){}
-    // 5. Save and refresh
-    save();
-    toast(LANG!=='zh'?`✓ Archived ${currentYear}. ${targetYear} initialized. ${S.trainings.length} training items kept.`
-      :`✓ 已歸檔 ${currentYear} 年，${targetYear} 年已初始化。${S.trainings.length} 個培訓項目保留。`,'ok');
-    // Update year display and inputs
-    document.getElementById('hs').textContent=`PSJ · ${targetYear}`;
-    const nyInp=document.getElementById('new-year-inp');if(nyInp) nyInp.value=targetYear+1;
-    renderActive();
-  },LANG!=='zh'?'Confirm Archive':'確認歸檔');
-}
-
+function archiveAndNewYear(){ goTab('matrix');trSetYear(+document.getElementById('new-year-inp').value||2027); }
 
 function autoMarkPastPending(){
   const now=new Date();
@@ -3042,9 +3032,9 @@ if(_nyInp) _nyInp.value=CURRENT_YEAR+1;
 </script>
 <script src="assets/ac_tool_sync.js?v=5"></script>
 <script src="assets/ac_autosync.js?v=5"></script>
-<script src="assets/training_autosync.js?v=5"></script>
+<script src="assets/training_autosync.js?v=20261221.year1"></script>
 <script src="assets/training_signin_photo.js?v=20261217"></script>
-<a class="ac-audit-back-btn" href="ac_audit_platform_v1.html">← PSJ Audit</a><!-- VRT swipe-tabs：左右滑動（手指／滑鼠拖曳）切換分頁，只聽手勢、不改資料 -->
+<a class="ac-audit-back-btn" href="ac_audit_platform_v1.html">← PSJ Audit</a><script>trReturnContext();</script><!-- VRT swipe-tabs：左右滑動（手指／滑鼠拖曳）切換分頁，只聽手勢、不改資料 -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js" defer></script>
 <!-- 2026-11-22 介面動效（外掛；拿掉這一行就恢復原樣）：主要按鈕懸停回饋／數字卡 3D 傾斜／頂列毛玻璃／回到頂部。淺色頁面沒有聚光燈；分頁、表格、清單裡的按鈕不套 -->
 <script src="assets/ux_motion.js?v=3" data-btn=".btn,.hbtn,.hd-action,.calc-btn,.topbar-btn,.tbtn,.eb,.ib,.ed-bar button" data-cards=".sum-card,.stat,.stat-card,a.kpi,.qcard" data-nav=".topbar,#header,.top,.app-header,.hdr" data-skip="table,.tabs,nav,.c-act,.status-row,.ed-tools,.ed-add,.ed-tbl,.seg,.period,.sidebar,.ed-menu" defer></script>
@@ -3279,7 +3269,7 @@ setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
  const L2=(z,e)=>LANG==='zh'?z:e;
  function durH(x){const t=String(x||'').toLowerCase().trim();const n=parseFloat(t)||0;if(/mn|min|分/.test(t))return n/60;if(/h|小時|hr/.test(t)&&!/^[\d.]+$/.test(t)){const m=t.match(/([\d.]+)\s*(?:h|hr|小時)\s*([\d.]+)?/);return m?(+m[1])+((+m[2]||0)/60):n}return n>8?n/60:n}
  function arch(y){try{const a=localStorage.getItem(AP+y);return a?JSON.parse(a):null}catch(e){return null}}
- window.ycYears=function(){const s=new Set([CURRENT_YEAR,CURRENT_YEAR-1,CURRENT_YEAR-2]);Object.keys(S.records||{}).forEach(k=>{const y=+k.slice(0,4);if(y>2000)s.add(y)});
+ window.ycYears=function(){const s=new Set(trYearList());Object.keys(S.records||{}).forEach(k=>{const y=+k.slice(0,4);if(y>2000)s.add(y)});
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(AP)){const y=+k.slice(AP.length);if(y>2000)s.add(y)}}}catch(e){}
   return [...s].sort((a,b)=>b-a)};
  function recsOf(y,m){const k=y+'-'+String(m).padStart(2,'0');let r=(S.records||{})[k]||[];if(!r.length){const a=arch(y);if(a&&a.records&&a.records[k])r=a.records[k]}return r}
@@ -3289,8 +3279,8 @@ setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
  window.renderPills=renderPills=function(){
   let w=document.getElementById('vy-wrap');const mp=document.getElementById('mpills');
   if(!w&&mp){w=document.createElement('div');w.id='vy-wrap';w.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px';mp.parentNode.insertBefore(w,mp)}
-  if(w){const ys=ycYears();w.innerHTML='📅 '+L2('年份','Year')+' <select id="vy-sel" style="width:auto;display:inline-block;padding:4px 8px;border-radius:8px;border:1px solid var(--border);font-weight:700" onchange="window.__VY=+this.value;renderActive()">'+ys.map(y=>'<option value="'+y+'"'+(y==VY()?' selected':'')+'>'+y+(y==CURRENT_YEAR?L2('（今年計劃）',' (current)'):'')+'</option>').join('')+'</select>'+(VY()!=CURRENT_YEAR?'<span style="color:var(--sw);font-size:12px">'+L2('看的是 '+VY()+' 年的記錄（計劃比對用當年歸檔的計劃，沒有就用今年的）','Viewing '+VY()+' records')+'</span>':'')}
-  return _rp.apply(this,arguments)};
+  if(w){const ys=ycYears();w.innerHTML='📅 '+L2('年份','Year')+' <select id="vy-sel" style="width:auto;display:inline-block;padding:4px 8px;border-radius:8px;border:1px solid var(--border);font-weight:700" onchange="trSetYear(this.value)">'+ys.map(y=>'<option value="'+y+'"'+(y==VY()?' selected':'')+'>'+y+(y==CURRENT_YEAR?L2('（今年計劃）',' (current)'):'')+'</option>').join('')+'</select>'+(VY()!=CURRENT_YEAR?'<span style="color:var(--sw);font-size:12px">'+L2('看的是 '+VY()+' 年的記錄（計劃比對用當年歸檔的計劃，沒有就用今年的）','Viewing '+VY()+' records')+'</span>':'')}
+  const ar=_rp.apply(this,arguments);const b=document.getElementById('btn-tg-sum');if(b)b.hidden=VY()!==CURRENT_YEAR;document.getElementById('stb-compare').hidden=VY()!==CURRENT_YEAR;return ar};
  /* 新分頁：📈 年度比對 */
  function bars(title,ys,series,labels,unit){/* series: {year:[values]} */
   const W=760,H=230,pl=34,pb=26,pt=10,n=labels.length,g=ys.length;const max=Math.max(1,...ys.flatMap(y=>series[y]));
@@ -3335,7 +3325,17 @@ setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
 <script src="https://saintdou-weng.github.io/ac-hra-portal/shared/row-keynote.js?v=20261213.training1" defer></script>
 <script src="../ac-ga-exp/shared/vrt-multi-filter.js?v=20261212.done1"></script><script>VRTMulti.auto();</script>
 <script src="https://saintdou-weng.github.io/ac-admin/shared/vrt-section-fold-v1.js?v=20261212.3" defer></script>
-<style id="training-mobile-header-fix">
+<style id="training-year-mobile">
+[data-tr-current-plan][hidden],#btn-tg-sum[hidden],#stb-compare[hidden]{display:none!important}
+html[data-training-origin] a[data-tr-audit-link]{display:none!important}
+.tr-year-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 8px;margin:4px 0 8px;background:var(--card,#fff);color:var(--txt,#122337);border:1px solid var(--border,#9baabd);border-radius:8px}
+.tr-year-bar select{font:inherit;width:auto!important;padding:3px 6px}
+#tr-plan-note{font-size:12px;color:var(--txt2,#34445a)}
+.tbl-wrap,.tbr,.tbr-r,.flt,.hdr,.hdr-info,.pnl,.chart-c,.ov .modal{min-width:0;max-width:100%}
+.tbl-wrap{overflow-x:auto}
+.hdr-info a,#tr-plan-note,.tbr-r .btn{overflow-wrap:anywhere}
+@media(max-width:700px){.tbr-r,.tr-year-bar,.flt,.yc-ctl{flex-wrap:wrap;gap:4px}.tbr-r .btn{white-space:normal}#f-mon-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+</style><style id="training-mobile-header-fix">
 @media(max-width:700px){
 .hdr[data-training-header]{height:auto!important;min-height:0!important;padding:6px 10px!important;display:grid!important;grid-template-columns:34px minmax(0,1fr) auto!important;gap:5px 8px!important;align-items:center!important;overflow:hidden!important}
 .hdr[data-training-header] .hdr-info{min-width:0;grid-column:2/-1;grid-row:1;line-height:1.2}
