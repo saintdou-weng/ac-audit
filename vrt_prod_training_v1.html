@@ -300,6 +300,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 @media(max-width:768px){.wrap{padding:11px 10px}.fg-2,.fg-3{grid-template-columns:1fr}.charts-row{grid-template-columns:1fr}.cmp-stats{grid-template-columns:1fr 1fr}}
 </style>
 <style id="ac-audit-back-style">.ac-audit-back-btn{position:fixed;right:10px;bottom:10px;z-index:2147483000;background:#17243c;color:#fff!important;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 12px;font:700 12px/1 Arial,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.28)}@media print{.ac-audit-back-btn{display:none!important}}</style><script src="assets/training_photos.js?v=1"></script><script src="assets/training_smartimport.js?v=4"></script>
+<link rel="icon" type="image/svg+xml" href="psj-w-brand.svg?v=20261220.1">
 </head>
 <body>
 
@@ -309,14 +310,14 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 <datalist id="dl-durations"></datalist>
 <datalist id="dl-participants"></datalist>
 
-<div class="ph" id="ph"><h2 id="ph-h2">VRT 生產／驗廠培訓計劃</h2><p id="ph-p">VRT Vantage River Textiles 2026</p></div>
+<div class="ph" id="ph"><h2 id="ph-h2">PSJ 生產／驗廠培訓計劃</h2><p id="ph-p">PSJ · 2026</p></div>
 
 <!-- HEADER -->
 <div class="hdr">
-  <div class="logo">VRT</div>
+  <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" focusable="false" data-psj-w style="display:inline-block;vertical-align:middle;flex:none"><circle cx="32" cy="32" r="29" fill="#14385c" stroke="#78a8cb" stroke-width="2"/><path d="M14.5 22.5 23.2 43 32 28.6 40.8 43 49.5 22.5" fill="none" stroke="#fff" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="hdr-info">
-    <a href="vrt_training_v1.html" style="font-size:11px;margin-right:8px;color:var(--accent)">👥 人資培訓 →</a><a href="vrt_external_v1.html?from=prod" style="font-size:11px;margin-right:8px;color:var(--accent)">🤝 外部培訓・政府查驗 →</a><div class="hdr-title" id="ht">VRT 生產／驗廠培訓計劃</div>
-    <div class="hdr-sub" id="hs">Vantage River Textiles · 2026</div>
+    <a href="vrt_training_v1.html" style="font-size:11px;margin-right:8px;color:var(--accent)">👥 人資培訓 →</a><a href="vrt_external_v1.html?from=prod" style="font-size:11px;margin-right:8px;color:var(--accent)">🤝 外部培訓・政府查驗 →</a><div class="hdr-title" id="ht">PSJ 生產／驗廠培訓計劃</div>
+    <div class="hdr-sub" id="hs">2026</div>
   </div>
   <div class="hdr-sp"></div>
   <div class="sync-badge" id="sync-b" onclick="goTab('settings')" title="點擊進入設定">
@@ -2765,7 +2766,7 @@ function archiveAndNewYear(){
     toast(LANG!=='zh'?`✓ Archived ${currentYear}. ${targetYear} initialized. ${S.trainings.length} training items kept.`
       :`✓ 已歸檔 ${currentYear} 年，${targetYear} 年已初始化。${S.trainings.length} 個培訓項目保留。`,'ok');
     // Update year display and inputs
-    document.getElementById('hs').textContent=`Vantage River Textiles · ${targetYear}`;
+    document.getElementById('hs').textContent=`PSJ · ${targetYear}`;
     const nyInp=document.getElementById('new-year-inp');if(nyInp) nyInp.value=targetYear+1;
     renderActive();
   },LANG!=='zh'?'Confirm Archive':'確認歸檔');
@@ -2804,7 +2805,7 @@ rebuildDataLists();
 applyI18n();
 updSyncBadge();
 // Update year-sensitive display elements
-document.getElementById('hs').textContent=`Vantage River Textiles · ${CURRENT_YEAR}`;
+document.getElementById('hs').textContent=`PSJ · ${CURRENT_YEAR}`;
 document.title=`VRT 生產／驗廠培訓計劃 ${CURRENT_YEAR}`;
 renderMatrix();
 renderPills();
