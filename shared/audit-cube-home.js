@@ -16,7 +16,7 @@ const lang=()=>{try{return localStorage.getItem('ac_audit_lang')||'zh'}catch{ret
 let snap=null,orbitMode=false,st=make(),hist=[],queue=[],anim=null,raf=0,yaw=.65,pitch=.40,zoom=1,spin=false,selected='F',hit=[],drag=null,visible=true,dead=false,last=0;
 let stored={};try{stored=JSON.parse(localStorage.getItem(key))||{}}catch{}
 if(Array.isArray(stored.hist)&&stored.hist.length<=10000&&stored.hist.every(m=>Array.isArray(m)&&[0,1,2].includes(m[0])&&[-1,0,1].includes(m[1])&&[-1,1].includes(m[2]))){hist=stored.hist;hist.forEach(m=>st=turn(st,...m))}
-spin=stored.spin===true; if(stored.open===false)body.hidden=true;
+spin=stored.spin===true; body.hidden=stored.open!==true;
 function save(){try{localStorage.setItem(key,JSON.stringify({hist,spin,open:!body.hidden}))}catch{}}
 function faceMove(f,clock=true){const [,a,l]=faces.find(x=>x[0]===f);return [a,l,(clock?-1:1)*l]}
 function notation(m){const f=faces.find(x=>x[1]===m[0]&&x[2]===m[1]);return f?f[0]+(m[2]===-m[1]?'':'′'):['M','E','S'][m[0]]+(m[2]===1?'':'′')}
@@ -49,7 +49,9 @@ btn('hint').onclick=()=>{if(anim||queue.length||!hist.length)return;const [a,l,d
 btn('solve').onclick=solve;btn('undo').onclick=()=>{if(hist.length){const [a,l,d]=hist[hist.length-1];kick([a,l,-d],'undo')}};
 btn('mode').onclick=()=>{orbitMode=!orbitMode;label();draw()};btn('spin').onclick=()=>{spin=!spin;save();label();wake()};btn('view').onclick=()=>{yaw=.65;pitch=.40;zoom=1;draw()};btn('reset').onclick=()=>{queue=[];anim=null;st=make();hist=[];save();label();draw()};btn('cw').onclick=()=>kick(faceMove(selected,true));btn('ccw').onclick=()=>kick(faceMove(selected,false));
 btn('full').onclick=()=>{if(doc.fullscreenElement===host){doc.exitFullscreen?.().catch(()=>{});return}if(body.classList.contains('fullscreen')){body.classList.remove('fullscreen');wake();return}if(host.requestFullscreen){host.requestFullscreen().catch(()=>body.classList.toggle('fullscreen'))}else body.classList.toggle('fullscreen')};doc.addEventListener('fullscreenchange',()=>{body.classList.toggle('fullscreen',doc.fullscreenElement===host);wake()});
-q('.head').onclick=()=>{body.hidden=!body.hidden;save();label();if(body.hidden)cancel();else{wake();if(innerWidth>=700)setTimeout(()=>{try{host.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}},80)}};
+function setCubeOpen(open,persist=true){body.hidden=!open;if(persist)save();label();if(body.hidden)cancel();else wake()}
+window.VRTAuditCube={setOpen:setCubeOpen};
+q('.head').onclick=()=>{setCubeOpen(body.hidden);if(!body.hidden&&innerWidth>=700)setTimeout(()=>{try{host.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}},80)};
 // Project the actual sticker position through each possible row/column rotation.
 function gesture(sticker,dx,dy,lock){const n=sticker.s.n,p=sticker.s.p,center=p.map((v,i)=>v*.96+n[i]*.49),base=project(center);let winner=null;
  for(let axis=0;axis<3;axis++){if(n[axis])continue;if(lock!=null&&axis!==lock)continue;let next=project(rot(center,axis,.12)),vx=(next[0]-base[0])/.12,vy=(next[1]-base[1])/.12,len=Math.hypot(vx,vy);if(len<1)continue;
@@ -62,7 +64,7 @@ canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return
 canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;let a=drag;drag=null;e.preventDefault();e.stopPropagation();if(a.sticker){selected=a.sticker.face;label();if(!a.orbit&&a.lock!=null){let [x,y]=point(e),g=gesture(a.sticker,x-a.px,y-a.py,a.lock)||a.preview;if(g&&g.f>=.22){anim={m:g.m,kind:'new',f:g.f,from:g.f,start:performance.now()};wake()}else if(g&&g.f>0){snap={m:g.m,f:g.f,start:performance.now()};wake()}}}draw()});canvas.addEventListener('pointercancel',()=>{drag=null;draw()});canvas.addEventListener('lostpointercapture',()=>{if(drag){drag=null;draw()}});
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.2,zoom-e.deltaY*.001));draw()},{passive:false});
 canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();e.stopPropagation();if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(orbitMode){yaw+=e.key==='ArrowRight'?.2:-.2;draw()}else kick(faceMove(selected,e.key==='ArrowRight'))}else{pitch=Math.max(-1.48,Math.min(1.48,pitch+(e.key==='ArrowUp'?.15:-.15)));draw()}}});
-new ResizeObserver(()=>wake()).observe(canvas);new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)wake();else cancel()}).observe(host);doc.addEventListener('visibilitychange',()=>doc.hidden?cancel():wake());doc.addEventListener('click',e=>{if(e.target.closest?.('.langbtn'))setTimeout(label,0)});window.addEventListener('pagehide',()=>{dead=true;cancel()});window.addEventListener('pageshow',()=>{dead=false;wake()});label();wake();
+new ResizeObserver(()=>wake()).observe(canvas);new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)wake();else cancel()}).observe(host);doc.addEventListener('visibilitychange',()=>doc.hidden?cancel():wake());doc.addEventListener('click',e=>{if(e.target.closest?.('.langbtn'))setTimeout(label,0)});window.addEventListener('pagehide',()=>{dead=true;cancel()});window.addEventListener('pageshow',e=>{dead=false;if(e.persisted){try{const pref=JSON.parse(localStorage.getItem(key)||'{}');setCubeOpen(pref?.open===true,false)}catch{}}wake()});label();wake();
 }
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()}
 if(typeof module!=='undefined')module.exports={make,turn,solved};
