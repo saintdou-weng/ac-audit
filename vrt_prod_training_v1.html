@@ -374,6 +374,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
     <span style="display:flex;align-items:center;gap:4px"><span class="sc-cell s4">✕</span><span data-i18n="legend.cancel">取消</span></span>
     <span style="color:var(--muted);font-size:10px" data-i18n="legend.hint">點擊月份格切換狀態</span>
   </div>
+  <div style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px">📅 <select id="tr-plan-year" aria-label="Plan year 計劃年度" onchange="trSetYear(this.value)" style="width:auto;padding:4px 8px;border-radius:8px;border:1px solid var(--border);font-weight:700"></select><span style="font-size:12px;color:var(--txt2)" data-i18n="set.year.hint">切換年度不會寫入、清除或重置任何記錄。</span></div>
   <div class="tbl-wrap"><table class="mtbl"><thead id="mhd"></thead><tbody id="mbd"></tbody></table></div>
 </div>
 
@@ -568,18 +569,16 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
   <div class="set-sec" style="border:1.5px solid var(--sw);background:#fffdf5">
     <div class="set-ttl" style="color:var(--sw)">📅 <span data-i18n="set.year.ttl">新年度設定</span></div>
     <div style="font-size:12px;color:var(--txt2);margin-bottom:12px;line-height:1.7" id="year-note">
-      年底時可使用此功能歸檔目前資料並初始化下一年度的計劃。<br>
-      所有現有培訓項目（含年度月份設定）會保留，月份記錄將歸檔清空。<br>
-      <strong>建議先備份 JSON 後再操作。</strong>
+      每一年的計劃分開存放，直接選年度就能填，不會清空舊年度的計劃和記錄。
     </div>
     <div class="set-row" style="gap:8px;flex-wrap:wrap;align-items:center">
       <label data-i18n="set.year.label" style="min-width:80px">目標年度</label>
-      <input type="number" id="new-year-inp" value="2027" min="2025" max="2035"
+      <input type="number" id="new-year-inp" value="2027" min="2025" max="2099"
         style="width:90px;font-size:14px;font-weight:700;text-align:center">
-      <button class="btn btn-w" onclick="archiveAndNewYear()">🔄 <span data-i18n="set.year.btn">歸檔並初始化新年度</span></button>
+      <button class="btn btn-w" onclick="archiveAndNewYear()">🔄 <span data-i18n="set.year.btn">開啟這個年度</span></button>
     </div>
     <div style="margin-top:8px;font-size:11px;color:var(--muted)" id="year-hint-sub" data-i18n="set.year.hint">
-      ⚠ 此操作會清除月份記錄並重置月份計劃狀態（計劃項目結構保留）。操作前請確保已備份。
+      切換年度不會寫入、清除或重置任何記錄。
     </div>
   </div>
 
@@ -919,8 +918,8 @@ const DICT={
   'set.reset':{zh:'♻ 重置預設',en:'♻ Reset to Default'},
   'set.year.ttl':{zh:'新年度設定',en:'New Year Setup'},
   'set.year.label':{zh:'目標年度',en:'Target Year'},
-  'set.year.btn':{zh:'歸檔並初始化新年度',en:'Archive & Init New Year'},
-  'set.year.hint':{zh:'⚠ 此操作會清除月份記錄並重置月份計劃狀態（計劃項目結構保留）。操作前請確保已備份。',en:'⚠ This will clear monthly records and reset month plan status (training items kept). Backup first.'},
+  'set.year.btn':{zh:'開啟這個年度',en:'Open this year'},
+  'set.year.hint':{zh:'切換年度不會寫入、清除或重置任何記錄。',en:'Switching years does not write, clear or reset any records.'},
   'set.gas.copy':{zh:'📋 複製程式碼',en:'📋 Copy Code'},
   'stor.info':{zh:'本地儲存',en:'Local Storage'},
   // MODAL - TRAINING
@@ -1059,7 +1058,18 @@ const STATUS_S_EN=['','P','✓','D','✕'];
 const STATUS_KH=['—','ផែនការ','បានធ្វើ','លើករំពឹ','បោះបង'];
 const STATUS_S_KH=['','P','✓','L','✕'];
 
-function VY(){return window.__VY||CURRENT_YEAR}
+/* 2026-12-31 Paul：年度要能開到 2027–2030。CURRENT_YEAR(2026)＝月份計劃 1–12 直接存放的那一年，固定不動；
+   之後每一年的計劃各自存在 months._years[年份]，新年度直接可填，舊年度完全不清空、不搬動。 */
+function trNowYear(){return +new Intl.DateTimeFormat('en',{timeZone:'Asia/Phnom_Penh',year:'numeric'}).format(new Date())}
+function VY(){return window.__VY||Math.max(CURRENT_YEAR,trNowYear())}
+function trEditable(y=VY()){return +y>=CURRENT_YEAR}
+function trPlan(t,y=VY()){t.months=t.months||{};if(+y===CURRENT_YEAR)return t.months;const a=t.months._years=t.months._years||{};return a[y]=a[y]||{}}
+function trPlanVals(t,y=VY()){const p=trMonths(t,y);return MK.map(m=>+p[m]||0)}
+function trNewMonths(months,y=VY()){const t={months:{}};MK.forEach(m=>t.months[m]=0);Object.assign(trPlan(t,y),months);return t.months}
+function trOnlyIn(t,y=VY()){return [CURRENT_YEAR,...Object.keys(t.months?._years||{}).map(Number)].every(k=>k===+y||!trPlanVals(t,k).some(v=>v>0))}
+function trMonths(t,y=VY()){const v=t?.months||{};return +y===CURRENT_YEAR?v:(v._years?.[y]||{})}
+function trSetYear(y){if(!Number.isInteger(+y)||+y<2000||+y>2099)return;window.__VY=+y;document.getElementById('hs').textContent='PSJ · '+y;renderActive()}
+function trYearSurface(){const sel=document.getElementById('tr-plan-year');if(!sel)return;sel.innerHTML=ycYears().map(y=>`<option value="${y}">${y}</option>`).join('');sel.value=VY();}
 function months(){return LANG==='zh'?MONTHS_ZH:LANG==='en'?MONTHS_EN:MONTHS_KH;}
 function monthsS(){return MONTHS_EN;}
 function catN(c){return LANG==='kh'?(CAT_KH[c]||c):LANG==='en'?c:(CAT_ZH[c]||c);}   /* 英文模式顯示英文分類 */
@@ -1260,6 +1270,7 @@ function filterM(cat){
   renderMatrix();
 }
 function renderMatrix(){
+  if(typeof ycYears==='function')trYearSurface();
   const ms=monthsS();
   document.getElementById('mhd').innerHTML=`<tr>
     <th class="tl" style="width:34px">No.</th>
@@ -1278,7 +1289,7 @@ function renderMatrix(){
   if(!rows.length){bd.innerHTML=`<tr><td colspan="22" style="text-align:center;padding:26px;color:var(--muted)">無培訓項目</td></tr>`;return;}
   bd.innerHTML=rows.map((tr,i)=>{
     const mc=MK.map(m=>{
-      const s=tr.months[m]||0,ss=statusS()[s]||'';
+      const s=trMonths(tr)[m]||0,ss=statusS()[s]||'';
       return `<td style="text-align:center;padding:3px 1px"><span class="sc-cell s${s}" onclick="cycleS(${tr.id},${m})" title="${status()[s]}">${ss}</span></td>`;
     }).join('');
     return `<tr>
@@ -1293,14 +1304,15 @@ function renderMatrix(){
       <td style="font-size:11px;color:var(--txt2)">${tr.remarks||''}</td>
       <td class="c-act">
         <button class="btn btn-sm" onclick="openTraining(${tr.id})">✏</button>
-        <button class="btn btn-sm btn-d" onclick="doDelete('tr',${tr.id})">🗑</button>
+        ${trOnlyIn(tr)?`<button class="btn btn-sm btn-d" onclick="doDelete('tr',${tr.id})">🗑</button>`:''}
       </td>
     </tr>`;
   }).join('');
 }
 function cycleS(id,m){
+  if(!trEditable()){toast(LANG==='zh'?'舊年度的計劃只能看':'Plans of earlier years are read-only','warn');return;}
   const tr=S.trainings.find(t=>t.id===id);if(!tr) return;
-  tr.months[m]=((tr.months[m]||0)+1)%5;
+  const p=trPlan(tr);p[m]=((+p[m]||0)+1)%5;
   save();renderMatrix();
 }
 
@@ -1314,7 +1326,7 @@ function renderPills(){
     const recs=S.records[key]||[];
     const cnt=recs.length;
     // count unactioned planned items
-    const planItems=S.trainings.filter(tr=>tr.months[m]===1);
+    const planItems=S.trainings.filter(tr=>trMonths(tr)[m]===1);
     const unmatched=planItems.filter(tr=>!recs.some(r=>matchSubj(r.subject,tr)));
     const warn=unmatched.length;
     return `<button class="mp${m===S.month?' on':''}" onclick="pickM(${m})">
@@ -1326,7 +1338,7 @@ function renderPills(){
   // Update sub-tab counts
   const key=`${VY()}-${String(S.month).padStart(2,'0')}`;
   const rc=(S.records[key]||[]).length;
-  const planCnt=S.trainings.filter(tr=>tr.months[S.month]>0).length;
+  const planCnt=S.trainings.filter(tr=>trMonths(tr)[S.month]>0).length;
   document.getElementById('stb-rec-cnt').textContent=rc||'';
   document.getElementById('stb-cmp-cnt').textContent=planCnt||'';
 }
@@ -1419,7 +1431,7 @@ function renderCompare(){
   document.getElementById('cmp-ttl').textContent=cmpTtl;
   document.getElementById('ph-cmp-h').textContent=cmpTtl;
   document.getElementById('ph-cmp-p').textContent=new Date().toLocaleString('zh-TW',{hour12:false}).slice(0,16);
-  const planned=S.trainings.filter(tr=>tr.months[m]>0);
+  const planned=S.trainings.filter(tr=>trMonths(tr)[m]>0);
   const empty=document.getElementById('cmp-empty');
   if(!planned.length){
     document.getElementById('cmp-tbl').style.display='none';
@@ -1431,9 +1443,9 @@ function renderCompare(){
 
   let done=0,missing=0,cancelled=0,total=planned.length;
   planned.forEach(tr=>{
-    if(tr.months[m]===2) done++;
-    else if(tr.months[m]===3||tr.months[m]===4) cancelled++;
-    else if(tr.months[m]===1){const hasRec=recs.some(r=>matchSubj(r.subject,tr));if(hasRec) done++;else missing++;}
+    if(trMonths(tr)[m]===2) done++;
+    else if(trMonths(tr)[m]===3||trMonths(tr)[m]===4) cancelled++;
+    else if(trMonths(tr)[m]===1){const hasRec=recs.some(r=>matchSubj(r.subject,tr));if(hasRec) done++;else missing++;}
   });
   const pct=total>0?Math.round(done/total*100):0;
   document.getElementById('cmp-stats').innerHTML=`
@@ -1454,7 +1466,7 @@ function renderCompare(){
   </tr>`;
 
   document.getElementById('cmp-bd').innerHTML=planned.map((tr,i)=>{
-    const s=tr.months[m];
+    const s=trMonths(tr)[m];
     const hasRec=recs.some(r=>matchSubj(r.subject,tr));
     const matchRecs=recs.filter(r=>matchSubj(r.subject,tr));
     const isDone=s===2||(s===1&&hasRec);
@@ -1490,15 +1502,15 @@ function renderCompare(){
 }
 function markMonthStatus(trId,m,s){
   const tr=S.trainings.find(t=>t.id===trId);if(!tr) return;
-  tr.months[m]=s;save();renderCompare();renderMatrix();renderPills();
+  trPlan(tr)[m]=s;save();renderCompare();renderMatrix();renderPills();
   toast(s===3?'已標記為延後':s===4?'已標記為取消':s===2?'已標記為完成':'已更新狀態','ok');
 }
 function markAllDone(){
   const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,recs=S.records[key]||[];
   let cnt=0;
   S.trainings.forEach(tr=>{
-    if(tr.months[m]===1&&recs.some(r=>matchSubj(r.subject,tr))){
-      tr.months[m]=2;cnt++;
+    if(trMonths(tr)[m]===1&&recs.some(r=>matchSubj(r.subject,tr))){
+      trPlan(tr)[m]=2;cnt++;
     }
   });
   save();renderCompare();renderMatrix();renderPills();
@@ -1569,15 +1581,15 @@ function addToPlan(libId){
 function renderStats(){
   let done=0,plan=0,pend=0,hrs=0;
   S.trainings.forEach(tr=>{
-    hrs+=(tr.hours||0)*Object.values(tr.months).filter(v=>v>0).length;
-    Object.values(tr.months).forEach(v=>{if(v===2)done++;else if(v===1)plan++;else if(v===3||v===4)pend++;});
+    hrs+=(tr.hours||0)*trPlanVals(tr).filter(v=>v>0).length;
+    trPlanVals(tr).forEach(v=>{if(v===2)done++;else if(v===1)plan++;else if(v===3||v===4)pend++;});
   });
   const totalR=Object.values(S.records).reduce((a,b)=>a+b.length,0);
   const sv=[S.trainings.length,done,plan,pend,totalR,Math.round(hrs*10)/10];
   const slbl=[str('stat.total'),str('stat.done'),str('stat.plan'),str('stat.pend'),str('stat.recs'),str('stat.hrs')];
   const sclr=['var(--accent)','var(--sd)','var(--sp)','var(--sw)','var(--cad)','var(--chl)'];
   document.getElementById('stat-sum').innerHTML=slbl.map((l,i)=>`<div class="stat-c"><div class="stat-v" style="color:${sclr[i]}">${sv[i]}</div><div class="stat-l">${l}</div></div>`).join('');
-  const mc=MK.map(m=>{let c=0;S.trainings.forEach(tr=>{if(tr.months[m]>0)c++;});return c;});
+  const mc=MK.map(m=>{let c=0;S.trainings.forEach(tr=>{if(trMonths(tr)[m]>0)c++;});return c;});
   const maxM=Math.max(...mc,1);
   document.getElementById('ct-m').textContent=str('chart.monthly');
   document.getElementById('ct-c').textContent=str('chart.cat');
@@ -1589,7 +1601,7 @@ function renderStats(){
   document.getElementById('ch-c').innerHTML=CATS.map((c,i)=>{const ct=cc[i];return `<div class="bar-row"><span class="bar-lbl" style="color:${clr[c]}">${catN(c)}</span><div class="bar-trk"><div class="bar-fill" style="width:${ct/maxC*100}%;background:${clr[c]}">${ct||''}</div></div><span class="bar-cnt">${ct}</span></div>`;}).join('');
   const n=S.trainings.length||1;
   document.getElementById('ch-s').innerHTML=MK.map(m=>{
-    const cnt=[0,0,0,0,0];S.trainings.forEach(tr=>cnt[tr.months[m]||0]++);
+    const cnt=[0,0,0,0,0];S.trainings.forEach(tr=>cnt[trMonths(tr)[m]||0]++);
     const dp=Math.round(cnt[2]/n*100);
     return `<div class="bar-row"><span class="bar-lbl">${monthsS()[m-1]}</span>
       <div class="bar-trk">
@@ -1663,7 +1675,7 @@ function ppAutoFill(){
     <div class="af-item"><span class="af-label">${str('pp.af.trainer')}</span><span class="af-val">${tr.trainer||'—'}</span></div>
     <div class="af-item"><span class="af-label">${str('pp.af.hours')}</span><span class="af-val">${tr.hours}h</span></div>
     <div class="af-item"><span class="af-label">${str('pp.af.dept')}</span><span class="af-val">${tr.organizer||'—'}</span></div>`;
-  document.getElementById('r-mark-done').checked=(tr.months[S.month]===1);
+  document.getElementById('r-mark-done').checked=(trMonths(tr)[S.month]===1);
   document.getElementById('r-mark-done').dataset.trId=tr.id;
   calcRate();
 }
@@ -1691,6 +1703,7 @@ function buildMonGrid(){
     </div>`).join('');
 }
 function openTraining(id){
+  if(!trEditable())return;
   S.editT=id||null;
   document.getElementById('tr-ttl').textContent=id?str('mt.edit'):str('mt.add');
   document.getElementById('e-nzh').classList.remove('on');
@@ -1703,7 +1716,7 @@ function openTraining(id){
     sv('f-tzh',tr.traineeZH||'');sv('f-ten',tr.traineeEN||'');
     sv('f-freq',tr.frequency||'');sv('f-rem',tr.remarks||'');
     sv('f-ozh',tr.outlineZH||'');sv('f-oen',tr.outlineEN||'');
-    MK.forEach(m=>sv('fm'+m,tr.months[m]||0));
+    MK.forEach(m=>sv('fm'+m,trMonths(tr)[m]||0));
   }else{
     ['f-nzh','f-nen','f-nkh','f-trainer','f-tzh','f-ten','f-freq','f-rem','f-ozh','f-oen'].forEach(i=>sv(i,''));
     sv('f-cat','Safety');sv('f-type','internal');sv('f-hrs',1);
@@ -1712,6 +1725,7 @@ function openTraining(id){
   openOv('ov-tr');
 }
 function saveTraining(){
+  if(!trEditable())return;
   const nzh=gv('f-nzh').trim();
   if(!nzh){document.getElementById('e-nzh').classList.add('on');return;}
   document.getElementById('e-nzh').classList.remove('on');
@@ -1719,9 +1733,9 @@ function saveTraining(){
   const data={category:gv('f-cat'),type:gv('f-type'),nameZH:nzh,nameEN:gv('f-nen').trim(),
     nameKH:gv('f-nkh').trim(),trainer:gv('f-trainer').trim(),hours:parseFloat(gv('f-hrs'))||1,
     traineeZH:gv('f-tzh').trim(),traineeEN:gv('f-ten').trim(),frequency:gv('f-freq').trim(),
-    remarks:gv('f-rem').trim(),outlineZH:gv('f-ozh').trim(),outlineEN:gv('f-oen').trim(),months};
-  if(S.editT){const idx=S.trainings.findIndex(t=>t.id===S.editT);if(idx>-1) S.trainings[idx]={...S.trainings[idx],...data};}
-  else S.trainings.push({id:Math.max(...S.trainings.map(t=>t.id),0)+1,...data});
+    remarks:gv('f-rem').trim(),outlineZH:gv('f-ozh').trim(),outlineEN:gv('f-oen').trim()};
+  if(S.editT){const idx=S.trainings.findIndex(t=>t.id===S.editT);if(idx>-1){S.trainings[idx]={...S.trainings[idx],...data};Object.assign(trPlan(S.trainings[idx]),months);}}
+  else{const t={id:Math.max(...S.trainings.map(t=>t.id),0)+1,...data,months:{}};MK.forEach(m=>t.months[m]=0);Object.assign(trPlan(t),months);S.trainings.push(t);}
   save();closeOv('ov-tr');renderMatrix();toast(str('toast.saved'),'ok');
 }
 
@@ -1810,7 +1824,7 @@ function saveRecord(){
   }
   const markDone=document.getElementById('r-mark-done').checked;
   const trId=parseInt(document.getElementById('r-mark-done').dataset.trId);
-  if(markDone&&trId){const tr=S.trainings.find(t=>t.id===trId);if(tr) tr.months[S.month]=2;}
+  if(markDone&&trId&&trEditable()){const tr=S.trainings.find(t=>t.id===trId);if(tr) trPlan(tr)[S.month]=2;}
   save();closeOv('ov-rec');renderRecords();renderPills();
   if(S.subTab==='compare') renderCompare();
   if(markDone) renderMatrix();
@@ -2069,7 +2083,7 @@ function confirmImport(){
           const months={};
           MK.forEach((m,i)=>{const v=parseInt(row[10+i]);months[m]=(v>=1&&v<=4)?v:0;});
           const ex=S.trainings.find(x=>x.nameZH===nameZH);
-          if(ex){MK.forEach(m=>{if(months[m]) ex.months[m]=months[m];});}
+          if(ex){const p=trPlan(ex);MK.forEach(m=>{if(months[m]) p[m]=months[m];});}
           else{
             S.trainings.push({
               id:Math.max(0,...S.trainings.map(t=>t.id))+1,category:lastCat,
@@ -2077,7 +2091,7 @@ function confirmImport(){
               trainer:String(row[6]||'').replace(/\n/g,' ').trim(),
               hours:parseFloat(row[7])||1,
               traineeZH:String(row[8]||'').trim(),traineeEN:String(row[8]||'').trim(),
-              traineeKH:'',frequency:String(row[9]||'').trim(),months,
+              traineeKH:'',frequency:String(row[9]||'').trim(),months:trNewMonths(months),
               remarks:String(row[22]||'').trim(),type:'internal',organizer:'',outlineZH:'',outlineEN:''
             });
           }
@@ -2149,7 +2163,7 @@ function impMatrix(rows){
       category:r['Category']||r['分類']||'Admin',nameZH:nzh,nameEN:r['Name EN']||'',nameKH:'',
       trainer:r['Trainer']||r['講師']||'',hours:parseFloat(r['Hours']||r['時數']||1)||1,
       traineeZH:r['Participant ZH']||r['培訓對象']||'',traineeEN:r['Participant EN']||'',traineeKH:'',
-      frequency:r['Frequency']||r['頻率']||'1 time',months,
+      frequency:r['Frequency']||r['頻率']||'1 time',months:trNewMonths(months),
       remarks:r['Remarks']||r['備註']||'',type:'internal',organizer:'',outlineZH:'',outlineEN:''
     });added++;
   });
@@ -2176,8 +2190,8 @@ function downloadTmpl(type){
 function exportMatrix(){
   const ms=monthsS();
   const h=['No.','Category','名稱 ZH','Name EN','Trainer','Hrs','Participant','Frequency',...ms,'Remarks'];
-  const rows=S.trainings.map((tr,i)=>[i+1,tr.category,tr.nameZH,tr.nameEN,tr.trainer,tr.hours,tr.traineeEN,tr.frequency,...MK.map(m=>status()[tr.months[m]||0]),tr.remarks]);
-  csvDown([h,...rows],'VRT_Training_Matrix_2026.csv');toast(str('toast.exported'),'ok');
+  const rows=S.trainings.map((tr,i)=>[i+1,tr.category,tr.nameZH,tr.nameEN,tr.trainer,tr.hours,tr.traineeEN,tr.frequency,...MK.map(m=>status()[trMonths(tr)[m]||0]),tr.remarks]);
+  csvDown([h,...rows],`VRT_Training_Matrix_${VY()}.csv`);toast(str('toast.exported'),'ok');
 }
 function exportMonthly(){
   const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`,recs=S.records[key]||[];
@@ -2195,7 +2209,7 @@ function csvDown(rows,fn){
 // =====================================================
 function doPrint(target){
   const ts=new Date().toLocaleString('zh-TW',{hour12:false}).slice(0,16);
-  document.getElementById('ph-h2').textContent={matrix:'VRT 年度培訓計劃矩陣 ${CURRENT_YEAR}',monthly:`VRT 月份培訓記錄 ${VY()}-${String(S.month).padStart(2,'0')}`,compare:`VRT 月份計劃對比 ${VY()}-${String(S.month).padStart(2,'0')}`}[target]||'VRT';
+  document.getElementById('ph-h2').textContent={matrix:`VRT 年度培訓計劃矩陣 ${VY()}`,monthly:`VRT 月份培訓記錄 ${VY()}-${String(S.month).padStart(2,'0')}`,compare:`VRT 月份計劃對比 ${VY()}-${String(S.month).padStart(2,'0')}`}[target]||'VRT';
   document.getElementById('ph-p').textContent='列印時間：'+ts+' | Vantage River Textiles';
   if(target==='compare') goSubTab('compare');
   else if(target==='monthly') goSubTab('records');
@@ -2260,10 +2274,10 @@ async function sendTgSummary(){
   if(!gasUrl){toast(str('toast.tg.nocfg'),'warn');return;}
   const m=S.month,key=`${VY()}-${String(m).padStart(2,'0')}`;
   const recs=S.records[key]||[];
-  const planned=S.trainings.filter(tr=>tr.months[m]>0);
+  const planned=S.trainings.filter(tr=>trMonths(tr)[m]>0);
   let doneItems=[],pendingItems=[],cancelledItems=[];
   planned.forEach(tr=>{
-    const s=tr.months[m];
+    const s=trMonths(tr)[m];
     const hasRec=recs.some(r=>matchSubj(r.subject,tr));
     if(s===2||(s===1&&hasRec)) doneItems.push(tr);
     else if(s===3||s===4) cancelledItems.push(tr);
@@ -2272,7 +2286,7 @@ async function sendTgSummary(){
   const payload={
     action:'sendSummary',
     month:key,
-    monthLabel:`🏭 生產／驗廠培訓 Production training · ${MONTHS_EN[m-1]} ${CURRENT_YEAR}`,
+    monthLabel:`🏭 生產／驗廠培訓 Production training · ${MONTHS_EN[m-1]} ${VY()}`,
     totalPlanned:planned.length,
     doneCount:doneItems.length,
     pendingCount:pendingItems.length,
@@ -2734,43 +2748,8 @@ function toast(msg,type='info'){
 // =====================================================
 //  YEAR CHANGE
 // =====================================================
-function archiveAndNewYear(){
-  const targetYear=parseInt(document.getElementById('new-year-inp').value)||2027;
-  const currentYear=CURRENT_YEAR||2026;
-  if(targetYear<=currentYear){
-    toast(LANG!=='zh'?`Target year must be after ${currentYear}`:`目標年度必須大於 ${currentYear}`,'err');
-    return;
-  }
-  const recCount=Object.values(S.records).reduce((a,b)=>a+b.length,0);
-  const warningMsg=LANG!=='zh'?`Archive ${currentYear} and initialize ${targetYear}?\n\n• Training items (${S.trainings.length}) → KEPT\n• Month plan statuses → RESET to blank\n• Monthly records (${recCount} entries) → CLEARED\n\nPlease backup first!`
-    :`確定要歸檔 ${currentYear} 年並初始化 ${targetYear} 年？\n\n• 培訓項目（${S.trainings.length}筆）→ 保留\n• 月份計劃狀態 → 重置為空白\n• 月份記錄（${recCount}筆）→ 清空\n\n請確認已備份後再操作！`;
-  doConfirm(warningMsg,()=>{
-    // 1. Archive to localStorage
-    try{
-      localStorage.setItem(`vrtp_archive_${currentYear}`,JSON.stringify({
-        year:currentYear,trainings:clone(S.trainings),records:clone(S.records),
-        archivedAt:new Date().toISOString()
-      }));
-    }catch(e){}
-    // 2. Reset all month plan statuses (keep training items, clear month status)
-    S.trainings.forEach(tr=>{
-      const m={};MK.forEach(n=>m[n]=0);tr.months=m;
-    });
-    // 3. Clear monthly records
-    S.records={};
-    // 4. Update year
-    CURRENT_YEAR=targetYear;
-    try{localStorage.setItem('vrtp_year',String(targetYear));}catch(e){}
-    // 5. Save and refresh
-    save();
-    toast(LANG!=='zh'?`✓ Archived ${currentYear}. ${targetYear} initialized. ${S.trainings.length} training items kept.`
-      :`✓ 已歸檔 ${currentYear} 年，${targetYear} 年已初始化。${S.trainings.length} 個培訓項目保留。`,'ok');
-    // Update year display and inputs
-    document.getElementById('hs').textContent=`PSJ · ${targetYear}`;
-    const nyInp=document.getElementById('new-year-inp');if(nyInp) nyInp.value=targetYear+1;
-    renderActive();
-  },LANG!=='zh'?'Confirm Archive':'確認歸檔');
-}
+/* 只切換要看的年度；以前的「歸檔並清空」會把大家共用的記錄清掉，已拿掉 */
+function archiveAndNewYear(){goTab('matrix');trSetYear(+document.getElementById('new-year-inp').value||trNowYear()+1);}
 
 
 function autoMarkPastPending(){
@@ -2781,13 +2760,11 @@ function autoMarkPastPending(){
   if(Number(CURRENT_YEAR)>y)return;
   S.trainings.forEach(tr=>{
     if(!tr.months)tr.months={};
-    MK.forEach(m=>{
-      const v=Number(tr.months[m]||0);
-      if(v===1 && (Number(CURRENT_YEAR)<y || m<curM)){
-        tr.months[m]=3; // past planned but no completed record => Pending / 延後
-        changed=true;
-      }
-    });
+    for(let yr=CURRENT_YEAR;yr<=y;yr++){
+      if(yr!==CURRENT_YEAR&&!tr.months._years?.[yr])continue;
+      const p=trPlan(tr,yr);
+      MK.forEach(m=>{if(Number(p[m]||0)===1&&(yr<y||m<curM)){p[m]=3;changed=true;}}); // past planned but no completed record => Pending / 延後
+    }
   });
   if(changed){save();}
 }
@@ -2795,8 +2772,7 @@ function autoMarkPastPending(){
 // =====================================================
 //  INIT
 // =====================================================
-let CURRENT_YEAR=2026;
-try{const sy=localStorage.getItem('vrtp_year');if(sy) CURRENT_YEAR=parseInt(sy)||2026;}catch(e){}
+const CURRENT_YEAR=2026; /* 月份計劃的起始年（固定）；不再跟著裝置設定變，免得每台看到的年度不同 */
 
 load();
 autoMarkPastPending();
@@ -2805,13 +2781,13 @@ rebuildDataLists();
 applyI18n();
 updSyncBadge();
 // Update year-sensitive display elements
-document.getElementById('hs').textContent=`PSJ · ${CURRENT_YEAR}`;
-document.title=`VRT 生產／驗廠培訓計劃 ${CURRENT_YEAR}`;
+document.getElementById('hs').textContent=`PSJ · ${VY()}`;
+document.title=`VRT 生產／驗廠培訓計劃 ${VY()}`;
 renderMatrix();
 renderPills();
 // Update year input to suggest next year
 const _nyInp=document.getElementById('new-year-inp');
-if(_nyInp) _nyInp.value=CURRENT_YEAR+1;
+if(_nyInp) _nyInp.value=trNowYear()+1;
 setInterval(function(){try{var c=getCfg(),x=window.ACAuto&&ACAuto.state();if(x&&x.state==='ok'&&x.last&&c.needsSync&&x.last>(c._dirtyAt||0)){setCfg({needsSync:false,lastSyncP:new Date(x.last).toLocaleString('zh-TW',{hour12:false}).slice(0,16)});updSyncBadge()}}catch(e){}},5000);
 if(window.VRTP_READY)VRTP_READY.then(function(){window.__VRTP_OK=true;try{load();autoMarkPastPending();applyAuditBridge();rebuildDataLists();renderActive();updSyncBadge()}catch(e){console.warn(e)}});
 </script>
@@ -2862,11 +2838,11 @@ if(window.VRTP_READY)VRTP_READY.then(function(){window.__VRTP_OK=true;try{load()
     if(tb==='mbd'){   /* 年度培訓總表 */
       var list=S.trainings.filter(function(t){return S.mFilt==='All'||t.category===S.mFilt;}),tr=list[row.sectionRowIndex];if(!tr)return '';
       var ms=monthsS(),stS=statusS(),stN=status(),plan=0,done=0;
-      var cells=MK.map(function(m,i){var s=tr.months[m]||0;if(s>0&&s!==4)plan++;if(s===2)done++;return '<div class="tk-m s'+s+'" title="'+E(stN[s]||'')+'">'+E(ms[i])+'<b>'+(s?E(stS[s]||''):'·')+'</b></div>';}).join('');
-      var recs=allRecs().filter(function(x){return x.k.slice(0,4)===String(CURRENT_YEAR)&&sameSubj(x.r,tr);}).sort(function(a,b){return String(a.r.date||a.k).localeCompare(String(b.r.date||b.k));});
+      var cells=MK.map(function(m,i){var s=trMonths(tr)[m]||0;if(s>0&&s!==4)plan++;if(s===2)done++;return '<div class="tk-m s'+s+'" title="'+E(stN[s]||'')+'">'+E(ms[i])+'<b>'+(s?E(stS[s]||''):'·')+'</b></div>';}).join('');
+      var recs=allRecs().filter(function(x){return x.k.slice(0,4)===String(VY())&&sameSubj(x.r,tr);}).sort(function(a,b){return String(a.r.date||a.k).localeCompare(String(b.r.date||b.k));});
       var ppl=recs.reduce(function(n,x){return n+((+x.r.attendees||0)-(+x.r.absences||0));},0),ev=[];recs.forEach(function(x){(x.r.evidence||[]).forEach(function(a){ev.push(a);});});
-      return '<div class="tk-sec"><div class="tk-h">📅 '+CURRENT_YEAR+' '+L('各月狀態','Monthly status')+' · '+L('完成','Done')+' '+done+' / '+plan+'</div><div class="tk-months">'+cells+'</div><div class="tk-prog"><i style="width:'+(plan?Math.round(done/plan*100):0)+'%"></i></div></div>'
-        +'<div class="tk-sec"><div class="tk-h">📝 '+L('今年實際場次','Sessions held this year')+' · '+recs.length+(recs.length?' · 👥 '+ppl:'')+'</div>'+(recs.length?'<div class="tk-list">'+recs.slice(0,12).map(function(x){var a=+x.r.attendees||0,b=+x.r.absences||0;return '<div><span>'+E(x.r.date||x.k)+'</span><span>'+E(x.r.dept||'')+' · '+E(x.r.trainer||'—')+' · 👥 '+(a-b)+'/'+a+((x.r.evidence||[]).length?' · 📎'+x.r.evidence.length:'')+'</span></div>';}).join('')+(recs.length>12?'<div><span>…</span><span>+'+(recs.length-12)+'</span></div>':'')+'</div>':'<div style="font-size:13px;color:#94a3b8">'+L('還沒有對應的培訓記錄','No matching training records yet')+'</div>')+'</div>'
+      return '<div class="tk-sec"><div class="tk-h">📅 '+VY()+' '+L('各月狀態','Monthly status')+' · '+L('完成','Done')+' '+done+' / '+plan+'</div><div class="tk-months">'+cells+'</div><div class="tk-prog"><i style="width:'+(plan?Math.round(done/plan*100):0)+'%"></i></div></div>'
+        +'<div class="tk-sec"><div class="tk-h">📝 '+L('該年實際場次','Sessions held that year')+' · '+recs.length+(recs.length?' · 👥 '+ppl:'')+'</div>'+(recs.length?'<div class="tk-list">'+recs.slice(0,12).map(function(x){var a=+x.r.attendees||0,b=+x.r.absences||0;return '<div><span>'+E(x.r.date||x.k)+'</span><span>'+E(x.r.dept||'')+' · '+E(x.r.trainer||'—')+' · 👥 '+(a-b)+'/'+a+((x.r.evidence||[]).length?' · 📎'+x.r.evidence.length:'')+'</span></div>';}).join('')+(recs.length>12?'<div><span>…</span><span>+'+(recs.length-12)+'</span></div>':'')+'</div>':'<div style="font-size:13px;color:#94a3b8">'+L('還沒有對應的培訓記錄','No matching training records yet')+'</div>')+'</div>'
         +(ev.length?evidenceHtml(ev.slice(0,12)):'');
     }
     return '';
@@ -3054,7 +3030,7 @@ setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
  const L2=(z,e)=>LANG==='zh'?z:e;
  function durH(x){const t=String(x||'').toLowerCase().trim();const n=parseFloat(t)||0;if(/mn|min|分/.test(t))return n/60;if(/h|小時|hr/.test(t)&&!/^[\d.]+$/.test(t)){const m=t.match(/([\d.]+)\s*(?:h|hr|小時)\s*([\d.]+)?/);return m?(+m[1])+((+m[2]||0)/60):n}return n>8?n/60:n}
  function arch(y){try{const a=localStorage.getItem(AP+y);return a?JSON.parse(a):null}catch(e){return null}}
- window.ycYears=function(){const s=new Set([CURRENT_YEAR,CURRENT_YEAR-1,CURRENT_YEAR-2]);Object.keys(S.records||{}).forEach(k=>{const y=+k.slice(0,4);if(y>2000)s.add(y)});
+ window.ycYears=function(){const set=new Set([CURRENT_YEAR,CURRENT_YEAR-1,CURRENT_YEAR-2]);for(let y=CURRENT_YEAR;y<=Math.max(2030,trNowYear()+3);y++)set.add(y);const s=set;Object.keys(S.records||{}).forEach(k=>{const y=+k.slice(0,4);if(y>2000)s.add(y)});
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(AP)){const y=+k.slice(AP.length);if(y>2000)s.add(y)}}}catch(e){}
   return [...s].sort((a,b)=>b-a)};
  function recsOf(y,m){const k=y+'-'+String(m).padStart(2,'0');let r=(S.records||{})[k]||[];if(!r.length){const a=arch(y);if(a&&a.records&&a.records[k])r=a.records[k]}return r}
@@ -3064,7 +3040,7 @@ setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
  window.renderPills=renderPills=function(){
   let w=document.getElementById('vy-wrap');const mp=document.getElementById('mpills');
   if(!w&&mp){w=document.createElement('div');w.id='vy-wrap';w.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px';mp.parentNode.insertBefore(w,mp)}
-  if(w){const ys=ycYears();w.innerHTML='📅 '+L2('年份','Year')+' <select id="vy-sel" style="width:auto;display:inline-block;padding:4px 8px;border-radius:8px;border:1px solid var(--border);font-weight:700" onchange="window.__VY=+this.value;renderActive()">'+ys.map(y=>'<option value="'+y+'"'+(y==VY()?' selected':'')+'>'+y+(y==CURRENT_YEAR?L2('（今年計劃）',' (current)'):'')+'</option>').join('')+'</select>'+(VY()!=CURRENT_YEAR?'<span style="color:var(--sw);font-size:12px">'+L2('看的是 '+VY()+' 年的記錄（計劃比對用當年歸檔的計劃，沒有就用今年的）','Viewing '+VY()+' records')+'</span>':'')}
+  if(w){const ys=ycYears();w.innerHTML='📅 '+L2('年份','Year')+' <select id="vy-sel" style="width:auto;display:inline-block;padding:4px 8px;border-radius:8px;border:1px solid var(--border);font-weight:700" onchange="trSetYear(this.value)">'+ys.map(y=>'<option value="'+y+'"'+(y==VY()?' selected':'')+'>'+y+(y==trNowYear()?L2('（今年）',' (current)'):'')+'</option>').join('')+'</select>'+(VY()!=CURRENT_YEAR?'<span style="color:var(--sw);font-size:12px">'+L2('看的是 '+VY()+' 年的記錄（計劃比對用當年歸檔的計劃，沒有就用今年的）','Viewing '+VY()+' records')+'</span>':'')}
   return _rp.apply(this,arguments)};
  /* 新分頁：📈 年度比對 */
  function bars(title,ys,series,labels,unit){/* series: {year:[values]} */
@@ -3079,7 +3055,7 @@ setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
  function legend(ys){return '<div style="display:flex;gap:14px;font-size:12px;margin-top:4px">'+ys.map(y=>'<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+YC(y,ys)+';margin-right:4px"></i>'+y+'</span>').join('')+'</div>'}
  window.renderYearCmp=function(){
   const el=document.getElementById('tab-yearcmp');if(!el)return;S.yc=S.yc||{};const all=ycYears();
-  if(!S.yc.ys)S.yc.ys=all.filter(y=>y<=CURRENT_YEAR).slice(0,3);if(!S.yc.m1){S.yc.m1=1;S.yc.m2=12}
+  if(!S.yc.ys)S.yc.ys=all.filter(y=>y<=trNowYear()).slice(0,3);if(!S.yc.m1){S.yc.m1=1;S.yc.m2=12}
   const ys=S.yc.ys.slice().sort((a,b)=>b-a),m1=S.yc.m1,m2=S.yc.m2,ML=monthsS(),MS=[];for(let m=m1;m<=m2;m++)MS.push(m);
   const st={};ys.forEach(y=>{let ses=0,att=0,pres=0,hrs=0,mh=0;const subj=new Set(),cat={},mon={s:[],a:[],h:[]};
    MS.forEach(m=>{const R=recsOf(y,m);let a=0,h=0;R.forEach(r=>{const at=+r.attendees||0,ab=+r.absences||0,d=durH(r.duration);ses++;att+=at;pres+=Math.max(0,at-ab);hrs+=d;mh+=d*Math.max(0,at-ab);a+=Math.max(0,at-ab);h+=d*Math.max(0,at-ab);subj.add(String(r.subject||'').trim().toLowerCase());const c=catOf(r,y);cat[c]=(cat[c]||0)+1});mon.s.push(R.length);mon.a.push(a);mon.h.push(Math.round(h*10)/10)});
