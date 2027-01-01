@@ -244,7 +244,7 @@ html,body{font-family:system-ui,sans-serif}
 #auditMenu .big,#auditContinue{font:800 19px system-ui;background:#eeb557;color:#12262b}
 #setup #auditFull{margin-top:6px;font-size:13px}
 #tabO,#paneO,#campSave,#postRes,#acctNag,#zapBtn,#chatBtn,#emoBtn,#mus,#flag,#setBtn2,#setM,#accM,#zapM,#post,#rematch,#rematchTxt,#achNew,#sbBar,#sbIn,#chatBox{display:none!important}
-#auditAimbar{position:absolute;left:50%;bottom:calc(95px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;width:max-content;max-width:95vw}
+#auditAimbar{position:absolute;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;width:max-content;max-width:95vw}
 #auditAimbar button{font:800 14px system-ui;background:#214b56;color:white;border:1px solid #a4c7bc;border-radius:10px;padding:10px 12px;min-height:44px;box-shadow:0 4px 10px #0005}
 #auditAimbar #auditAuto{background:#e9b95a;color:#102b31}
 #hud.remote #auditAimbar{display:none}
@@ -252,10 +252,10 @@ html,body{font-family:system-ui,sans-serif}
 #pad .grp{gap:4px}#pad button{width:clamp(40px,11vw,58px);height:54px;font-family:system-ui}
 #pad .fire{width:clamp(52px,16vw,82px);height:65px;font-size:15px}
 #pad .txt{font-size:12px}
-#powerWrap{bottom:calc(150px + env(safe-area-inset-bottom))}
+#powerWrap{bottom:calc(185px + env(safe-area-inset-bottom))}
 #hint{display:none}#wmenu button,.pill,.mini,.ghost,.big,#timer{font-family:system-ui}
 #over .card,#pause .card{background:#183840;color:#eaf9ed}#over .winlogo{width:64px;height:64px;object-fit:contain}
-@media(max-height:520px){#setup .card{padding:9px}.auditHead img{max-width:52px;max-height:52px}#auditMenu h1{font-size:24px}.auditTips{display:none}#auditAimbar{bottom:72px}#pad button{height:42px}#pad .fire{height:48px}#powerWrap{bottom:120px}}
+@media(max-height:520px){#setup .card{padding:9px}.auditHead img{max-width:52px;max-height:52px}#auditMenu h1{font-size:24px}.auditTips{display:none}#auditAimbar{bottom:108px}#pad button{height:42px}#pad .fire{height:48px}#powerWrap{bottom:160px}}
 </style>
 </head>
 <body>
@@ -2472,7 +2472,7 @@ function aiWalkStep(u,dt){const A=ai,R_=A.route;A.t+=dt;
   walk(u,A.dir,dt);A.stuck=Math.abs(u.x-A.px)<.01?A.stuck+dt:0;A.px=u.x;if(A.stuck>.5)done()}
 function aiThink(){const A=ai;if(!A||A.phase!=='think'||state!=='aim'||ctrl()!=='ai'||TT-A.start<.6)return;const u=active;if(!u||u.dead||!u.grounded)return;
   if(A.only==null&&!A.crated&&shotK===0&&timer>20){A.crated=1;const g=aiGoCrate(u);if(g){aiWalk(u,g);return}}
-  if(!A.gen)A.gen=aiCands(u,A.only);const t0=performance.now();
+  if(!A.gen){A.gen=auditSave.difficulty==='easy'?auditQuickCands(u,A.only==null?0:A.only):aiCands(u,A.only);A.deadline=performance.now()+2200}if(A.deadline&&performance.now()>A.deadline&&A.best){aiPlan(u);return}const t0=performance.now();
   while(performance.now()-t0<7){const r=A.gen.next();if(r.done){if(A.only==null&&shotK===0&&!A.moved&&A.bs<12&&timer>20){const g=aiGoFoe(u);if(g){aiWalk(u,g);return}}aiPlan(u);return}const s=aiEval(u,r.value);if(s>A.bs){A.bs=s;A.best=r.value}}}
 function aiPlan(u){const A=ai,t=teams[u.team],e=auditSave.difficulty==="easy"?.30:auditSave.difficulty==="normal"?.18:.09,b=A.best||{w:0,f:u.facing,a:.7,p:.7};
   A.plan={...b,a:clamp(b.a+(Math.random()*2-1)*e,-1.5,1.5),p:clamp(b.p*(1+(Math.random()*2-1)*e),.08,1)};A.phase='aim';wi=t.wi=b.w;hud()}
@@ -2491,7 +2491,7 @@ function hud(){
   const t=teams[turnTeam],w=WEAP[wi],am=t?t.ammo[wi]:-1;$('#wbtn').innerHTML=wicoH(w)+' '+esc(w.n)+(am>=0?' ×'+am:'');
   $('#water').hidden=turnNo<=SUDDEN;
   $('#rotBtn').hidden=!(w&&w.sub==='beam'&&isMine()&&state==='aim');
-  const sb=$('#selBtn'),mine=t&&isMine()&&state==='aim'&&units.filter(u=>u.team===turnTeam&&!u.dead).length>1;sb.hidden=!mine;if(mine){sb.textContent='⇄ '+(active!==selBase?'✓':t.sel);sb.disabled=!canSel();sb.title=tr('selBug')+' (Tab)'}
+  const sb=$('#selBtn'),mine=t&&isMine()&&state==='aim'&&units.filter(u=>u.team===turnTeam&&!u.dead).length>1;sb.hidden=!mine;if(mine){sb.textContent='⇄ 換隊員';sb.disabled=!canSel();sb.title=tr('selBug')+' (Tab)'}
   if(menuOpen)renderWMenu();
   if(MIS)misHudTxt();
 }
@@ -3852,9 +3852,9 @@ function auditDraw2D(g,cv){
   g.lineWidth=2;g.strokeStyle='rgba(171,243,255,.7)';g.beginPath();for(let x=-W;x<W*2;x+=12){const y=wy+2*Math.sin(x*.025+TT*2);if(x===-W)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
   const cir=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()};
   for(const v of graves){g.fillStyle='#596571';g.fillRect(v.x-6,v.y-15,12,15);g.fillStyle='#c3d3d6';g.fillRect(v.x-4,v.y-12,8,2)}
-  for(const t of traps){const x=t.x,y=t.y;cir(x,y-4,5,'#444b42');cir(x,y-6,2,'#ff5950')}
+  for(const t of traps){if(t.gone)continue;const x=t.x,y=t.y;cir(x,y-4,5,'#444b42');cir(x,y-6,2,'#ff5950')}
   for(const c of crates){if(c.gone)continue;g.fillStyle='#6d4427';g.fillRect(c.x-10,c.y-18,20,18);g.strokeStyle='#ffdd82';g.lineWidth=2;g.strokeRect(c.x-10,c.y-18,20,18);g.fillStyle='#fff';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText(c.kind<0?'+':'★',c.x,c.y-4);if(!c.landed){g.fillStyle='#f4c868';g.beginPath();g.ellipse(c.x,c.y-38,19,10,0,Math.PI,2*Math.PI);g.fill();g.strokeStyle='#e5dddd';g.beginPath();g.moveTo(c.x-19,c.y-37);g.lineTo(c.x-7,c.y-18);g.moveTo(c.x+19,c.y-37);g.lineTo(c.x+7,c.y-18);g.stroke()}}
-  for(const u of units){if(u.dead)continue;const t=teams[u.team],im=auditImage(t.animal),sz=52*(u.bod.scale.y>1.3?1.4:1);g.save();g.translate(u.x,u.y);g.scale(u.facing<0?-1:1,1);g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(0,0,19,4,0,0,7);g.fill();if(im.complete&&im.naturalWidth){let ih=sz,iw=sz*im.naturalWidth/im.naturalHeight;g.drawImage(im,-iw/2,-ih,iw,ih)}else{cir(0,-15,13,t.color);cir(6,-20,5,'#fff');cir(8,-20,2,'#000')}g.restore();
+  for(const u of units){if(u.dead)continue;const t=teams[u.team],im=auditImage(t.animal),sz=52*(u.big||1);g.save();g.translate(u.x,u.y);g.scale(u.facing<0?-1:1,1);g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(0,0,19,4,0,0,7);g.fill();if(im.complete&&im.naturalWidth){let ih=sz,iw=sz*im.naturalWidth/im.naturalHeight;g.drawImage(im,-iw/2,-ih,iw,ih)}else{cir(0,-15,13,t.color);cir(6,-20,5,'#fff');cir(8,-20,2,'#000')}g.restore();
     if(u.frozen){g.fillStyle='rgba(125,220,255,.4)';g.fillRect(u.x-19,u.y-49,38,49)}
     g.font='bold '+Math.max(12,10/s)+'px sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#18262c';g.strokeText(u.name,u.x,u.y-sz-13);g.fillStyle=t.color;g.fillText(u.name,u.x,u.y-sz-13);g.fillStyle='#142531';g.fillRect(u.x-24,u.y-sz-9,48,6);g.fillStyle=t.ai?'#f3a64c':'#74e3a1';g.fillRect(u.x-24,u.y-sz-9,48*Math.min(1,u.hp/(u.mhp||MAXHP)),6);g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText(String(u.hp),u.x,u.y-sz+9);
     if(active===u&&state==='aim'){g.fillStyle='#fff';g.beginPath();g.moveTo(u.x-7,u.y-sz-35);g.lineTo(u.x+7,u.y-sz-35);g.lineTo(u.x,u.y-sz-25);g.fill();g.strokeStyle='#fff4ca';g.lineWidth=2;g.beginPath();g.moveTo(u.x,u.y-16);g.lineTo(u.x+Math.cos(u.aim)*u.facing*32,u.y-16-Math.sin(u.aim)*32);g.stroke()}
@@ -3867,7 +3867,7 @@ function auditDraw2D(g,cv){
   g.restore();
 }
 
-function loop(now){requestAnimationFrame(loop);
+function loop(now){requestAnimationFrame(loop);if(state==='aim'&&isMine()){const sb=$('#selBtn');if(!sb.hidden)sb.disabled=!canSel()}
   if(state==='setup'&&now-last<32)return; // en el menú alcanza con ~30 fps
   const dt=Math.min(.05,(now-last)/1000);last=now;TT+=dt;
   if(paused){updateSounds();ambSound();renderer.render(scene,camera);return}
@@ -3915,7 +3915,13 @@ function auditStartLevel(n){n=Math.min(auditSave.unlocked,Math.max(1,+n||1));aud
 function auditResult(i){if(!MIS)return;const win=i>=0&&teams[i]&&teams[i].side===teams[0].side,n=auditSave.stage;auditSaveAmmo();if(win){auditSave.wins[n]=(auditSave.wins[n]||0)+1;auditSave.score+=100+n*5;auditSave.unlocked=Math.min(100,Math.max(auditSave.unlocked,n+1));const bonuses=['misil','bombardeo','racimo','dinamita','banana','naranja','jetpack','tele'];for(const id of bonuses){const w=WEAP.find(x=>x.id===id);if(w&&(!w.sky||!theme.noAir)&&w.ammo!==-1)auditSave.ammo[id]=Math.min(99,Math.max(0,auditSave.ammo[id]||0)+1)}$('#winTxt').textContent='第 '+n+' 關通過！';$('#winSub').textContent='武器及寶物已保留 · 戰功 '+auditSave.score;$('#misNext').hidden=n===100;$('#misNext').textContent='前進第 '+(n+1)+' 關';}else{$('#winTxt').textContent='第 '+n+' 關 · 無限續關';$('#winSub').textContent='保留武器、敵人剩餘血量及戰場破壞';$('#misNext').hidden=true}$('#auditContinue').hidden=win;$('#again').textContent='重玩本關（保留武器）';$('#back').textContent='返回選關';auditPersist();auditSetMenu()}
 function auditRevive(){if(state!=='over'||!MIS)return;const t=teams[0],spots=spawnSpots(3);if(spots.length<3){auditStartLevel(auditSave.stage);return}for(const u of units.filter(u=>u.team===0)){scene.remove(u.obj)}units=units.filter(u=>u.team!==0);for(const [x,y] of spots.slice(0,3)){makeUnit(0,'護衛 '+(units.filter(u=>u.team===0).length+1),x,y-1);const u=units[units.length-1];u.hp=u.mhp=auditSave.difficulty==='easy'?220:185;setLabel(u)}t.idx=-1;t.wi=0;t.sel=999;t.agg=[0,0,0,0];for(const p of projs)scene.remove(p.mesh);projs=[];fires=[];pend=null;focusU=null;holdT=0;turnTeam=0;played=new Set([0]);paused=false;state='aim';charging=false;power=0;for(const k in keys)keys[k]=0;$('#over').classList.remove('on');$('#auditContinue').hidden=true;auditSave.continueCount++;auditPersist();startTurn(false);banner('免費接關','武器及敵軍進度保留')}
 let assistToken=0;
-async function auditAssist(shoot){if(state!=='aim'||!active||!isMine()||paused||!active.grounded)return;const token=++assistToken,u=active,button=$('#auditAuto'),aimButton=$('#auditAim'),origwi=wi;button.disabled=aimButton.disabled=true;button.textContent='計算中…';try{const w=WEAP[origwi];if(w.kind==='target'){const foes=units.filter(o=>!o.dead&&foe(o.team,u.team)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));if(foes.length&&!['tele','freeze','beam'].includes(w.sub)){tgt.x=foes[0].x;tgt.y=foes[0].y-12;if(shoot&&targetOk(w))fire();return}}let base=origwi;if(!WEAP[base].ai)base=0;const gen=aiCands(u,base);let best=null,score=-1e9,done=false;while(!done){const t=performance.now();while(performance.now()-t<8){const x=gen.next();if(x.done){done=true;break}const sc=aiEval(u,x.value);if(sc>score){score=sc;best=x.value}}if(!done)await new Promise(r=>requestAnimationFrame(r));if(token!==assistToken||u!==active||state!=='aim'||paused||!isMine())return}if(!best)return;if(score<=0&&shoot){const e=units.filter(o=>!o.dead&&foe(o.team,u.team)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0],mi=WEAP.findIndex(w=>w.id==='misil');if(shotK===0&&e&&teams[0].ammo[mi]!==0){wi=teams[0].wi=mi;tgt.x=e.x;tgt.y=e.y-12;if(targetOk(WEAP[mi])){fire();return}}}wi=teams[0].wi=best.w;u.facing=best.f;u.aim=best.a;prevPow[turnTeam]=best.p;power=best.p;pan.x=pan.y=0;hud();if(shoot){fire()}else banner('已自動瞄準','點「瞄準並發射」或自行調整角度')}finally{button.disabled=aimButton.disabled=false;button.textContent='⚡ 瞄準並發射'}}
+function* auditQuickCands(u,i){
+ const w=WEAP[i],near=units.filter(o=>!o.dead&&foe(o.team,u.team)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0],f0=near&&near.x<u.x?-1:1;
+ const angles=[.7,.45,1.0,.15,1.25,-.15,-.45,-.75,1.4,-1];
+ for(const f of[f0,-f0])for(const a of angles){if(w.charge){for(const p of [.45,.65,.85,1,.25])yield {w:i,f,a,p}}else yield {w:i,f,a,p:0}}
+}
+
+async function auditAssist(shoot){if(state!=='aim'||!active||!isMine()||paused||!active.grounded)return;const token=++assistToken,u=active,button=$('#auditAuto'),aimButton=$('#auditAim'),origwi=wi;button.disabled=aimButton.disabled=true;button.textContent='計算中…';try{const w=WEAP[origwi];if(w.kind==='target'){const foes=units.filter(o=>!o.dead&&foe(o.team,u.team)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));if(foes.length&&!['tele','freeze','beam'].includes(w.sub)){tgt.x=foes[0].x;tgt.y=foes[0].y-12;if(shoot&&targetOk(w))fire();return}}let base=origwi;if(!WEAP[base].ai)base=0;const gen=auditQuickCands(u,base);let best=null,score=-1e9,done=false;const deadline=performance.now()+1500;while(!done&&performance.now()<deadline){const t=performance.now();while(performance.now()-t<10){const x=gen.next();if(x.done){done=true;break}const sc=aiEval(u,x.value);if(sc>score){score=sc;best=x.value}}if(!done)await new Promise(r=>requestAnimationFrame(r));if(token!==assistToken||u!==active||state!=='aim'||paused||!isMine())return}if(!best)return;if(score<=0&&shoot){const e=units.filter(o=>!o.dead&&foe(o.team,u.team)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0],mi=WEAP.findIndex(w=>w.id==='misil');if(shotK===0&&e&&teams[0].ammo[mi]!==0){wi=teams[0].wi=mi;tgt.x=e.x;tgt.y=e.y-12;if(targetOk(WEAP[mi])){fire();return}}}wi=teams[0].wi=best.w;u.facing=best.f;u.aim=best.a;prevPow[turnTeam]=best.p;power=best.p;pan.x=pan.y=0;hud();if(shoot){fire()}else banner('已自動瞄準','點「瞄準並發射」或自行調整角度')}finally{button.disabled=aimButton.disabled=false;button.textContent='⚡ 瞄準並發射'}}
 $('#auditStart').onclick=()=>auditStartLevel($('#auditStage').value);$('#auditStage').onchange=e=>{auditSave.stage=+e.target.value;auditPersist();$('#auditStart').textContent='開始第 '+e.target.value+' 關'};$('#auditAnimal').onchange=e=>{auditSave.animal=e.target.value;$('#auditHero').src=sprURL(e.target.value);auditPersist()};$('#auditDifficulty').onchange=e=>{auditSave.difficulty=e.target.value;auditPersist()};
 $('#auditAim').onclick=()=>auditAssist(false);$('#auditAuto').onclick=()=>auditAssist(true);$('#auditContinue').onclick=auditRevive;
 $('#again').addEventListener('click',e=>{e.stopImmediatePropagation();auditStartLevel(auditSave.stage)},true);
@@ -3924,7 +3930,7 @@ $('#back').addEventListener('click',()=>setTimeout(auditSetMenu,0));
 $('#auditFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){banner('全螢幕不支援','可使用平台的全螢幕按鈕')}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state!=='setup'&&state!=='over')openPause()});
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='AUDIT_GAME_PAUSE'&&state!=='setup'&&state!=='over')openPause()});
-auditSetMenu();
+auditSetMenu();$('#quit').textContent='暫停';
 requestAnimationFrame(loop);
 }
 </script>
