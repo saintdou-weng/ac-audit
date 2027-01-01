@@ -5,7 +5,7 @@
 ## 現況（都已上線）
 - 報告中心：`audit_dashboard_v1.html`（週報／月報、證書、稽核、缺失、培訓、法規、異動、歷史；右上 EN／中文）。
 - 共用算法：`assets/ac_audit_engine.js`（網頁和 Apps Script 同一份）。英文層：`assets/ac_audit_dash_en.js`。
-- Apps Script 專案 AC_AUDIT_PLATFORM（單一檔 `程式碼.gs`，目前第 27 版，/exec 網址不變）。
+- Apps Script 專案 AC_AUDIT_PLATFORM（單一檔 `程式碼.gs`，目前第 31 版（2027-01-01），/exec 網址不變）。
   檔案結構＝原程式 ＋ `gas/AC_AUDIT_v4_addon.gs` ＋ `assets/ac_audit_engine.js`。
   更新方法：改 repo → push → 在編輯器分頁用 fetch 從 github.io 抓 addon 與 engine，取代「// AC AUDIT v4 ADDON」那一行的上一行起到檔尾 → Ctrl+S → 部署 › 管理部署作業 › 編輯 › 建立新版本 › 部署。
   注意：原始檔含 bot token，絕不可寫進 repo 或貼出來。雲端工作區連不到 script.google.com，一律從 Chrome 分頁呼叫。
