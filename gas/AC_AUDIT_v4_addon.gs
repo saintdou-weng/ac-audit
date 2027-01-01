@@ -168,6 +168,9 @@ function v4ProdTraining_() { var T = (v4LoadDb_().tools) || {}; function g(k) { 
 function v4TrainSend_(t, text) {
   try {
     var portal = t === 'hra' ? 'https://saintdou-weng.github.io/ac-hra-portal/hra_portal_v2.html' : 'https://saintdou-weng.github.io/ac-gascheck/ac_gascheck_portal_v1.html';
+    /* HRA 不收外來按鈕，所以網頁連結直接放在文字裡；有 blockquote 的卡片 HRA 不會再改版面 */
+    if (text.indexOf(V4_TRAIN_PAGE.hr + '?from=') < 0 || text.indexOf(V4_TRAIN_PAGE.prod + '?from=') < 0) text += '\n🔗 <a href="' + V4_TRAIN_PAGE.hr + '?from=' + t + '">人資培訓 HR</a>｜<a href="' + V4_TRAIN_PAGE.prod + '?from=' + t + '">生產培訓 Production</a>';
+    if (t === 'hra') text = v4TrainHraText_(text);
     var body = { action: 'telegram', type: 'notify', tool: 'training', module: 'training', messageType: 'summary', lang: 'both', parseMode: 'HTML', parse_mode: 'HTML', text: text,
       buttons: [[{ text: '👥 HR training', url: V4_TRAIN_PAGE.hr + '?from=' + t }, { text: '🏭 Production', url: V4_TRAIN_PAGE.prod + '?from=' + t }], [{ text: '🏠 Main Portal', url: portal }]] };
     var r = UrlFetchApp.fetch(V4_TRAIN_TO[t].url, { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify(body), muteHttpExceptions: true, followRedirects: true });
@@ -176,13 +179,19 @@ function v4TrainSend_(t, text) {
     return { ok: ok, error: ok ? '' : String(j.error || d.error || j.msg || 'not sent').slice(0, 160) };
   } catch (e2) { return { ok: false, error: String(e2 && e2.message || e2).slice(0, 160) }; }
 }
+/* HRA 後端會從文字猜模組，課程名稱裡的「合約／福利／人力…」會讓它誤記「該模組上月摘要已發」。
+   在這些字中間放一個看不見的字元，畫面不變，月結檢查也不會被培訓卡影響。 */
+function v4TrainHraText_(text) {
+  var re = /employee\s*leave|attendance|contract|probation|onboarding|join|resign|maternity|pregnant|calendar|holiday|manpower|headcount|certificate|visa|welfare|suggestion|union|summary|report|approv|anomaly|dashboard|員工請假|請假單|出勤|考勤|合約|試用|入離職|入職|離職|孕婦|產假|行事曆|假日|人力|證件|簽證|福利|意見|摘要|報告|核可|待審|待核|異常/ig;
+  return String(text).split(/(<[^>]*>)/).map(function (x) { return x.charAt(0) === '<' ? x : x.replace(re, function (w) { return w.charAt(0) + '\u2060' + w.slice(1); }); }).join('');
+}
 function v4TrainBar_(p) { var n = p == null ? 0 : Math.round(p / 20), c = p == null ? '⬜' : p >= 90 ? '🟩' : p >= 60 ? '🟨' : '🟥', o = ''; if (p > 0 && n < 1) n = 1; for (var i = 0; i < 5; i++) o += i < n ? c : '⬜'; return o; }
 function v4TrainCard_(t, o, facts) {
   var E = ACR.esc, today = ACR.parse(v4Today_()), y = today.getFullYear(), m = today.getMonth() + 1, mm = y + '-' + (m < 10 ? '0' : '') + m;
   var P = { from: mm + '-01', to: mm + '-28', kind: 'month' }, L = ['🎓 <b>培訓更新 Training update</b>｜' + v4Fmt_(new Date(), 'MM-dd HH:mm')];
   [['hr', '👥 <b>人資培訓 HR</b>'], ['prod', '🏭 <b>生產培訓 Production</b>']].forEach(function (k) {
     var c = o[k[0]], F; if (!c) return;
-    L.push('', k[1]);
+    var H = L; L = []; H.push('', k[1]);
     if (c.n) {
       L.push('➕ 新增 New <b>' + c.n + '</b> 場' + (c.att ? '｜' + c.att + ' 人次 pax' : ''));
       c.add.slice(0, 5).forEach(function (r) { L.push('　• ' + E(r.d.slice(0, 4) === String(y) ? r.d.slice(5) : r.d) + ' ' + E(r.s) + (r.a ? '｜' + r.a + ' 人' : '')); });
@@ -201,6 +210,7 @@ function v4TrainCard_(t, o, facts) {
       var yy = Math.round(yd / yp * 100); L.push(y + ' 年 ' + v4TrainBar_(yy) + ' ' + yy + '%｜' + yd + '/' + yp + ' 門');
     }
     L.push('📝 ' + y + ' 累計 YTD｜' + F.ytd.sessions + ' 場｜' + F.ytd.attendees + ' 人次');
+    H.push('<blockquote>' + L.join('\n') + '</blockquote>'); L = H;
   });
   L.push('', '✅ 系統計算核對 Verified');
   return L.join('\n');
