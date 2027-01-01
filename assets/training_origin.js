@@ -22,6 +22,7 @@ function paint(){
     var c=BACK[from];D.querySelectorAll('a.ac-audit-back-btn').forEach(function(a){a.href=c[0];a.textContent=L(c[1],c[2],c[3])});
     D.querySelectorAll('.hdr-info a[href*="vrt_external"]').forEach(function(a){a.href='vrt_external_v1.html?from='+from});
   }
+  if(EMB)D.querySelectorAll('.hdr-info a[href*="vrt_external"],#tr-external-link').forEach(function(a){a.href='vrt_external_v1.html?from='+from;var x='🤝 '+L('外部培訓','External training','បណ្តុះបណ្តាលខាងក្រៅ')+' →';if(a.textContent!==x)a.textContent=x});
 }
 var css=D.createElement('style');css.textContent='#tr-switch{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap}#tr-switch a{flex:1 1 140px;max-width:280px;text-align:center;text-decoration:none;font-weight:700;font-size:14px;line-height:1.25;padding:10px 12px;border-radius:12px;border:2px solid var(--accent,#2f6f57);color:var(--txt,#122337);background:var(--card,#fff)}#tr-switch a.on{background:var(--accent,#2f6f57);color:#fff}html[data-training-origin] [data-tr-audit-text]{display:none}@media print{#tr-switch{display:none}}';
 D.head.appendChild(css);
