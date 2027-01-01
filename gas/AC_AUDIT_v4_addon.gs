@@ -12,6 +12,7 @@ function v4AddDays_(ymd, n) { var p = String(ymd).split('-'); var d = new Date(+
 function v4LoadDb_() { try { var raw = getAuditDbFile_().getBlob().getDataAsString() || ''; return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; } }
 function v4SaveDb_(db) {
   db.meta = db.meta || {}; db.meta.updatedAt = Date.now(); db.meta.cloudSavedAt = new Date().toISOString();
+  if (typeof vgCheckWrite_ === 'function') vgCheckWrite_(getAuditDbFile_(), JSON.stringify(db)); // VRT_GUARD 防清空（VRT_GUARD.gs），不可拿掉
   getAuditDbFile_().setContent(JSON.stringify(db));
   var props = PropertiesService.getScriptProperties();
   props.setProperty('AC_AUDIT_UPDATED_AT', String(db.meta.updatedAt));
