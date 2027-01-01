@@ -24,6 +24,15 @@ function paint(){
   }
   if(EMB)D.querySelectorAll('.hdr-info a[href*="vrt_external"],#tr-external-link').forEach(function(a){a.href='vrt_external_v1.html?from='+from;var x='🤝 '+L('外部培訓','External training','បណ្តុះបណ្តាលខាងក្រៅ')+' →';if(a.textContent!==x)a.textContent=x});
 }
+/* 從 HRA／GASCheck 進來：共用的「平台首頁」按鈕回自己的平台，不帶去 Audit 首頁 */
+if(EMB&&BACK[from]){
+  var HOME=/\/ac-audit\/(ac_audit_platform_v1\.html|audit_hub_main\.html|index\.html)?$/,fixA=function(a){try{if(HOME.test(new URL(a.href,location.href).pathname)){a.href=new URL(BACK[from][0],location.href).href;return 1}}catch(e){}};
+  D.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(a)fixA(a)},true);
+  /* 手機「返回」手勢（swipe-tabs.js 讀 a.tb-back）也回自己的平台 */
+  var bk=function(){var a=D.createElement('a');a.className='tb-back';a.href=BACK[from][0];a.hidden=true;a.style.display='none';a.setAttribute('aria-hidden','true');a.tabIndex=-1;D.body.insertBefore(a,D.body.firstChild)};
+  if(D.body)bk();else D.addEventListener('DOMContentLoaded',bk);
+  setInterval(function(){D.querySelectorAll('a[href*="/ac-audit/"],a[href^="ac_audit_platform"]').forEach(fixA)},1500);
+}
 var css=D.createElement('style');css.textContent='#tr-switch{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap}#tr-switch a{flex:1 1 140px;max-width:280px;text-align:center;text-decoration:none;font-weight:700;font-size:14px;line-height:1.25;padding:10px 12px;border-radius:12px;border:2px solid var(--accent,#2f6f57);color:var(--txt,#122337);background:var(--card,#fff)}#tr-switch a.on{background:var(--accent,#2f6f57);color:#fff}html[data-training-origin] [data-tr-audit-text]{display:none}@media print{#tr-switch{display:none}}';
 D.head.appendChild(css);
 function go(){paint();try{var o=window.applyI18n;if(typeof o==='function'&&!o._tro){var w=function(){var r=o.apply(this,arguments);paint();return r};w._tro=1;window.applyI18n=w}}catch(e){}paint()}
