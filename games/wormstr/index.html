@@ -779,7 +779,14 @@ const DPR=devicePixelRatio||1,PRMAX=Math.min(DPR,soft?1:1.3),PRMIN=soft?.45:.6;
 let pr=soft?Math.min(PRMAX,.75):PRMAX,ftAvg=1/60,adaptT=0,goodT=0;
 
 /* ---------- motor ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:!soft&&DPR<1.5,powerPreference:'high-performance'});
+// Canvas fallback uses the very same simulation, destructible terrain bitmap and MIT sprites.
+function canvasRenderer(){
+  const domElement=document.createElement('canvas'),g=domElement.getContext('2d',{alpha:false});let ratio=1;
+  return {isCanvas:true,domElement,setPixelRatio(r){ratio=Math.min(1,r)},setSize(w,h){domElement.width=Math.round(w*ratio);domElement.height=Math.round(h*ratio);domElement.style.width=w+'px';domElement.style.height=h+'px'},compile(){},render(){auditDraw2D(g,domElement)}};
+}
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:!soft&&DPR<1.5,powerPreference:'high-performance'})}catch(e){soft=true;renderer=canvasRenderer()}
+
 renderer.setPixelRatio(pr);
 $('#game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
@@ -2370,7 +2377,7 @@ function spawnCrate(){let x=150+R()*(W-300);for(let k=0;k<24&&!crateGround(x);k+
   let y=-30;if(solid(x,0)){y=0;while(y<H&&solid(x,y))y++;y+=2}
   const m=new THREE.Group(),box=new THREE.Mesh(projGeo(hp?'crateHp':kind<0?'crateU':'crate'),MATV),ch=new THREE.Mesh(projGeo('chute'),MATV);m.add(box,ch);m.scale.setScalar(1.35);scene.add(m);
   crates.push({id:crateId++,x,y,kind,landed:false,m,box,ch,sw:0,cs:1});if(!replaying){floatText(clamp(x,60,W-60),Math.max(40,y+60),tr('crateIn'),'#ffe066');sfx('chute',1,x,1,.32)}}
-function collect(u,c){c.gone=1;const t=teams[u.team];if(MIS&&MIS.m.t==='cajas'&&u.team===0&&!MIS.done){MIS.got++;if(MIS.got>=MIS.m.k){MIS.done=1;floatText(u.x,u.y-80,tr('misWin'),'#7dff7a');if(state==='aim')toSettle()}}if(c.kind===-2){timer+=15;floatText(u.x,u.y-55,tr('crateTime'),'#7fd4ff');voice('loot',u)}else if(c.kind===-3){t.dbl=1;floatText(u.x,u.y-55,tr('crateDbl'),'#ff8c5a');voice('loot',u)}else if(c.kind<0){u.hp=Math.min(Math.max(HPCAP,u.mhp||0),u.hp+30);floatText(u.x,u.y-55,'+30','#7dff7a');setLabel(u);voice('heal',u)}else{const t=teams[u.team];if(t.ammo[c.kind]>=0)t.ammo[c.kind]++;floatText(u.x,u.y-55,'+'+WEAP[c.kind].n,'#ffd23f');voice('loot',u)}sfx(c.kind===-1?'pick':'rack',1,c.x);hud()}
+function collect(u,c){c.gone=1;const t=teams[u.team];if(MIS&&MIS.m.t==='cajas'&&u.team===0&&!MIS.done){MIS.got++;if(MIS.got>=MIS.m.k){MIS.done=1;floatText(u.x,u.y-80,tr('misWin'),'#7dff7a');if(state==='aim')toSettle()}}if(c.kind===-2){timer+=15;floatText(u.x,u.y-55,tr('crateTime'),'#7fd4ff');voice('loot',u)}else if(c.kind===-3){t.dbl=1;floatText(u.x,u.y-55,tr('crateDbl'),'#ff8c5a');voice('loot',u)}else if(c.kind<0){u.hp=Math.min(Math.max(HPCAP,u.mhp||0),u.hp+30);floatText(u.x,u.y-55,'+30','#7dff7a');setLabel(u);voice('heal',u)}else{const t=teams[u.team];if(t.ammo[c.kind]>=0)t.ammo[c.kind]++;floatText(u.x,u.y-55,'+'+WEAP[c.kind].n,'#ffd23f');voice('loot',u)}sfx(c.kind===-1?'pick':'rack',1,c.x);if(u.team===0)auditSaveAmmo();hud()}
 function updateCrates(dt){for(const c of crates){if(c.gone)continue;
     if(!c.landed){c.y+=110*dt;if(solid(c.x,c.y+1)){c.landed=true;let k=0;while(solid(c.x,c.y)&&k<30){c.y--;k++}if(!replaying){for(let i=0;i<10;i++)puff(c.x+rnd()*12,c.y-2,{c:0xc9a27a,s:2.4,l:.5,vx:rnd()*90,vy:20+Math.random()*50,z:12});sfx('crateLand',1,c.x,1,.44)}}}
     else if(!solid(c.x,c.y+1)&&!solid(c.x,c.y+2))c.landed=false;
@@ -2580,7 +2587,7 @@ function applySnap(sn){if(!sn)return;const us=Array.isArray(sn)?sn:sn.u;
   hud()}
 function toSettle(){for(const u of units){if(!(u===active&&!turnLost&&ST<retreatEnd)){u.rope=null;u.ropeAir=false}u.jet=null;u.jin=null}
   state='settle';settleT=0;charging=false;openWMenu(false);$('#powerWrap').classList.remove('on')}
-function gameOver(i,why){$('#achNew').hidden=true;if(net&&!replaying)store.set('wormstr_game',null);state='over';active=null;ai=null;openWMenu(false);hud();
+function gameOver(i,why){$('#achNew').hidden=true;if(net&&!replaying)store.set('audit_wormstr_game',null);state='over';active=null;ai=null;openWMenu(false);hud();
   {const w=teams[i],mine=w&&(net?w.pk===myPk:!w.ai);sfx(i<0||!mine&&(net?!net.spect:teams.some(t=>!t.ai))?'lose':'win');
     if(w)units.filter(u=>!u.dead&&teams[u.team].side===w.side).slice(0,3).forEach((u,k)=>setTimeout(()=>voice('yay',u),350+k*280))}
   const allyWin=i>=0&&teams.filter(t=>t.side===teams[i].side).length>1;
@@ -2622,15 +2629,15 @@ const resolveMap=id=>id==='azar'?pick(MAPS).id:id;
 /* ---------- nombres de los bichos: cada equipo puede ponerle nombre a cada uno (vacío = al azar) ---------- */
 const cleanName=v=>String(v??'').replace(/\s+/g,' ').trim().slice(0,12);
 const cleanNames=a=>Array.isArray(a)?a.slice(0,6).map(cleanName):[];
-let bugNames=(()=>{try{const v=JSON.parse(localStorage.getItem('wormstr_names'));if(v&&typeof v==='object')return v}catch(e){}return{}})();
+let bugNames=(()=>{try{const v=JSON.parse(localStorage.getItem('audit_wormstr_names'));if(v&&typeof v==='object')return v}catch(e){}return{}})();
 function renderBN(){for(const d of document.querySelectorAll('details.bn')){const k=d.dataset.b,n=k==='O'?oPer:perTeam,arr=bugNames[k]||[];
   d.querySelector('.bnl').innerHTML=Array.from({length:n},(_,j)=>`<input maxlength="12" data-j="${j}" placeholder="${esc(tr('bnRandom'))}" value="${esc(arr[j]||'')}" aria-label="${esc(tr('bugN',j+1))}">`).join('')}}
-document.addEventListener('input',e=>{const d=e.target.closest('details.bn');if(!d)return;const k=d.dataset.b;(bugNames[k]=bugNames[k]||[])[+e.target.dataset.j]=cleanName(e.target.value);try{localStorage.setItem('wormstr_names',JSON.stringify(bugNames))}catch(_){}});
+document.addEventListener('input',e=>{const d=e.target.closest('details.bn');if(!d)return;const k=d.dataset.b;(bugNames[k]=bugNames[k]||[])[+e.target.dataset.j]=cleanName(e.target.value);try{localStorage.setItem('audit_wormstr_names',JSON.stringify(bugNames))}catch(_){}});
 document.addEventListener('click',e=>{if(e.target.closest('#seg,#segO'))setTimeout(renderBN)});
 // los nombres de los equipos también quedan guardados en este dispositivo
-const TN_IDS=['n0','n1','n2','n3','onName'];let teamNames=(()=>{try{const v=JSON.parse(localStorage.getItem('wormstr_teams'));if(v&&typeof v==='object')return v}catch(e){}return{}})();
+const TN_IDS=['n0','n1','n2','n3','onName'];let teamNames=(()=>{try{const v=JSON.parse(localStorage.getItem('audit_wormstr_teams'));if(v&&typeof v==='object')return v}catch(e){}return{}})();
 for(const id of TN_IDS){const el=$('#'+id),v=typeof teamNames[id]==='string'?cleanName(teamNames[id]).slice(0,12):'';if(v)el.value=v;
-  el.addEventListener('input',()=>{teamNames[id]=el.value.trim().slice(0,12);try{localStorage.setItem('wormstr_teams',JSON.stringify(teamNames))}catch(_){}})}
+  el.addEventListener('input',()=>{teamNames[id]=el.value.trim().slice(0,12);try{localStorage.setItem('audit_wormstr_teams',JSON.stringify(teamNames))}catch(_){}})}
 function localCfg(){const sd=mapSeed.L;otraSemilla('L');setTimeout(()=>drawMapPrev('L'),50);return{v:PROTO,seed:sd,per:perTeam,hp:hpSel,sz:sizeSel.L,tt:optSel.L.tt,sd:optSel.L.sd,btc:optSel.L.btc,ally:allyOn,map:resolveMap(mapSel.L),first:Math.random()*nTeams|0,players:[...Array(nTeams).keys()].map(i=>({names:cleanNames(bugNames['L'+i]).slice(0,perTeam),name:($('#n'+i).value.trim()||(i===0?tr('meName'):tr('player',i+1))).slice(0,12),animal:choice[i],ai:i===1?rival:i>1?aiOf[i]:0}))}}
 function startGame(cfg){cfg.btc=0;cfg.sd=0;cfg.first=0;cfg.tt=90;cfg.players=cfg.players.map((p,i)=>({...p,pk:undefined,ai:i?1:0}));if(net&&!net.spect&&!replaying)notify(tr('nGo'),(cfg.players||[]).map(p=>p.name).join(' · '),'wormstr-go');
   const fromLocal=bgLocal&&!!net;if(fromLocal)bgLocal=false;if(fromLocal)setTimeout(()=>{banner(tr('onlineGo'),teams.map(t=>t.name).join(' · '));sfx('pick')},1800);
@@ -2657,7 +2664,7 @@ function startGame(cfg){cfg.btc=0;cfg.sd=0;cfg.first=0;cfg.tt=90;cfg.players=cfg
   $('#setup').classList.remove('on');$('#over').classList.remove('on');$('#hud').classList.add('on');
   camX=W/2;camY=H/2;
   if(net)net.cfg=cfg;
-  if(net&&!net.spect)store.set('wormstr_game',{gid:net.gid,host:net.host,hostPk:net.host?myPk:net.hostPk,pk:myPk,cfg,at:Math.floor(Date.now()/1000)});
+  if(net&&!net.spect)store.set('audit_wormstr_game',{gid:net.gid,host:net.host,hostPk:net.host?myPk:net.hostPk,pk:myPk,cfg,at:Math.floor(Date.now()/1000)});
   sfx('start');nextTurn();prewarm();btcHud();
 }
 // compila los shaders de una vez para que la primera explosión no trabe
@@ -2688,7 +2695,7 @@ $('#rotBtn').addEventListener('click',()=>rotBeam(1));
 $('#wmenu').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(b)selectW(+b.dataset.w)});
 $('#emoBtn').addEventListener('click',()=>{renderEmo();const o=$('#emoBar').classList.contains('on')||$('#sbBar').classList.contains('on');$('#sbBar').classList.remove('on');$('#emoBar').classList.toggle('on',!o)});
 $('#emoBar').addEventListener('click',e=>{if(e.target.closest('#sbOpen')){audioInit();renderSb();$('#emoBar').classList.remove('on');$('#sbBar').classList.add('on');return}const b=e.target.closest('button[data-e]');if(b)sendEmo(+b.dataset.e)});
-$('#sbBar').addEventListener('click',e=>{const del=e.target.closest('[data-sbdel]');if(del){const x=mySnd().find(v=>v.id===del.dataset.sbdel);if(x&&confirm(tr('sbDelQ',x.n))){try{localStorage.setItem('wormstr_snd',JSON.stringify(mySnd().filter(v=>v.id!==x.id)))}catch(_){}renderSb()}return}
+$('#sbBar').addEventListener('click',e=>{const del=e.target.closest('[data-sbdel]');if(del){const x=mySnd().find(v=>v.id===del.dataset.sbdel);if(x&&confirm(tr('sbDelQ',x.n))){try{localStorage.setItem('audit_wormstr_snd',JSON.stringify(mySnd().filter(v=>v.id!==x.id)))}catch(_){}renderSb()}return}
   if(e.target.closest('#sbAddB')){$('#sbIn').click();return}const b=e.target.closest('[data-sb]');if(b){sendSb(+b.dataset.sb);return}const c=e.target.closest('[data-sbc]');if(c)sendSb(null,c.dataset.sbc)});
 $('#sbIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)sbUpload(f)});
 $('#mus').addEventListener('click',()=>setMusic(!musOn));$('#mus').classList.toggle('off',!musOn);
@@ -2716,7 +2723,7 @@ function surrender(t){if(state==='over'||!teams[t])return;const name=teams[t].na
 $('#resumePlay').addEventListener('click',closePause);
 $('#leaveGame').addEventListener('click',()=>{closePause();quitGame()});
 const cv=renderer.domElement;let drag=null;const _v=new THREE.Vector3();
-function screenToWorld(cx,cy){_v.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1,.5).unproject(camera).sub(camera.position).normalize();const k=-camera.position.z/_v.z;return{x:camera.position.x+_v.x*k,y:H-(camera.position.y+_v.y*k)}}
+function screenToWorld(cx,cy){if(renderer.isCanvas){const s=innerHeight/(curVH||700);return{x:camX+(cx-innerWidth/2)/s,y:camY+(cy-innerHeight/2)/s}}_v.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1,.5).unproject(camera).sub(camera.position).normalize();const k=-camera.position.z/_v.z;return{x:camera.position.x+_v.x*k,y:H-(camera.position.y+_v.y*k)}}
 // mouse en PC: mover apunta, clic dispara (mantener carga), clic derecho o rueda apretada arrastrando mueve la cámara
 let mouseFire=false;
 function mouseAim(e){const u=active;if(paused||state!=='aim'||!isMine()||!u||u.dead)return;const p=screenToWorld(e.clientX,e.clientY),w=WEAP[wi];
@@ -2803,11 +2810,11 @@ $('#imgOk').addEventListener('click',useImg);
 $('#imgSave').addEventListener('click',()=>{if($('#imgOk').disabled)return;useImg();saveMyMap($('#imgName').value,imgTab)});
 /* ---------- Mis mapas: quedan en este dispositivo y, si entraste con Nostr, también en tus relays (NIP-78, kind 30078),
    así aparecen en cualquier celu o navegador donde entres con la misma identidad ---------- */
-const MAPK=30078,MAPMAX=20,mapsAll=()=>store.get('wormstr_maps')||{},mapOwner=()=>who&&!who.local?(who.id||myPk):'guest',cleanMapName=v=>String(v??'').replace(/\s+/g,' ').trim().slice(0,24);
+const MAPK=30078,MAPMAX=20,mapsAll=()=>store.get('audit_wormstr_maps')||{},mapOwner=()=>who&&!who.local?(who.id||myPk):'guest',cleanMapName=v=>String(v??'').replace(/\s+/g,' ').trim().slice(0,24);
 let curMy=null,mapsFor=null;
 // los de tu identidad y los que guardaste sin entrar; los borrados quedan como marca (sin imagen) para que una copia vieja no los reviva
 function myMaps(){const a=mapsAll(),seen=new Set(),out=[];for(const k of[mapOwner(),'guest'])for(const m of a[k]||[])if(m&&typeof m.d==='string'&&!seen.has(m.d)){seen.add(m.d);if(m.img)out.push({...m,own:k})}return out.sort((x,y)=>y.at-x.at)}
-function putMap(owner,m){const a=mapsAll(),l=Array.isArray(a[owner])?a[owner]:[],i=l.findIndex(x=>x&&x.d===m.d);if(i>=0){if(l[i].at>=m.at)return false;l[i]=m}else l.push(m);a[owner]=l;store.set('wormstr_maps',a);return true}
+function putMap(owner,m){const a=mapsAll(),l=Array.isArray(a[owner])?a[owner]:[],i=l.findIndex(x=>x&&x.d===m.d);if(i>=0){if(l[i].at>=m.at)return false;l[i]=m}else l.push(m);a[owner]=l;store.set('audit_wormstr_maps',a);return true}
 function useMyMap(d,st){const mm=myMaps().find(x=>x.d===d),mk=mm&&decodeMask(mm.img);if(!mk)return;customMask=mk;curMy=d;imgSrc=null;mapSel[st]='imagen';renderMaps();imgNote(st)}
 async function saveMyMap(name,st){if(!customMask)return;const img=encodeMask(customMask);if(!img){imgNote(st,tr('imgTooBig'));return}
   const n=myMaps().length;if(n>=MAPMAX){imgNote(st,tr('mapsFull'));return}
@@ -2848,7 +2855,7 @@ $('#gpuWarn').hidden=!soft;
 const NT=null,KIND=7171,EKIND=27171,DEF_RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net'];
 const qs=new URLSearchParams(location.search);
 let relays=qs.get('relay')?[qs.get('relay')]:DEF_RELAYS;
-try{const r=JSON.parse(localStorage.getItem('wormstr_relays')||'null');if(Array.isArray(r)&&r.length&&!qs.get('relay'))relays=r}catch(e){}
+try{const r=JSON.parse(localStorage.getItem('audit_wormstr_relays')||'null');if(Array.isArray(r)&&r.length&&!qs.get('relay'))relays=r}catch(e){}
 let pool=null,myPk=null,signer=null,net=null,lobbySub=null,gameSub=null,oChoice='lombriz',oPer=3,oHp=150,oNp=2,inviteG=null;
 const seen=new Set(),opens=new Map(),olds=new Map(),closed=new Map(),now=()=>Math.floor(Date.now()/1000);
 const short=pk=>{try{const n=NT.nip19.npubEncode(pk);return n.slice(0,12)+'…'+n.slice(-6)}catch(e){return pk.slice(0,10)}};
@@ -2865,15 +2872,15 @@ async function fetchProfs(){profT=null;const ids=[...profQ];profQ.clear();if(!id
   if(state!=='setup')hud();renderOpens();renderChat();renderRank();if(clanOpen)renderClans()}
 const avImg=(id,cls='av')=>{const p=PROF.get(id);return p&&p.pic?`<img class="${cls}" src="${esc(p.pic)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''};
 const profName=(id,fb)=>{const p=PROF.get(id);return p&&p.nm||fb};
-function guestKey(){let sk=null;try{sk=localStorage.getItem('wormstr_sk')}catch(e){}
-  if(!sk||!/^[0-9a-f]{64}$/.test(sk)){sk=NT.utils.bytesToHex(NT.generateSecretKey());try{localStorage.setItem('wormstr_sk',sk)}catch(e){}}
+function guestKey(){let sk=null;try{sk=localStorage.getItem('audit_wormstr_sk')}catch(e){}
+  if(!sk||!/^[0-9a-f]{64}$/.test(sk)){sk=NT.utils.bytesToHex(NT.generateSecretKey());try{localStorage.setItem('audit_wormstr_sk',sk)}catch(e){}}
   const b=NT.utils.hexToBytes(sk);myPk=NT.getPublicKey(b);signer=t=>Promise.resolve(NT.finalizeEvent(t,b));
   // si creó su cuenta, esta misma clave es su cuenta de Nostr (con nombre y foto publicados); si no, juega como invitado
   const a=ACC();who=a?{local:false,acct:true,name:a.name||null}:{local:true,name:null};renderWho();$('#avatar').removeAttribute('src');if(a)loadProfile(myPk)}
 /* ---------- cuenta sin saber de Nostr: la clave del invitado pasa a ser su cuenta (nombre y bicho de foto), con aviso para guardar la clave y opción de recuperarla ---------- */
-const ACC=()=>store.get('wormstr_acct');
+const ACC=()=>store.get('audit_wormstr_acct');
 let acView='new',acPic=null,acBase=null,acBusy=false,acNudged=false;
-const acSk=()=>{try{const v=localStorage.getItem('wormstr_sk');return/^[0-9a-f]{64}$/.test(v||'')?v:null}catch(e){return null}};
+const acSk=()=>{try{const v=localStorage.getItem('audit_wormstr_sk');return/^[0-9a-f]{64}$/.test(v||'')?v:null}catch(e){return null}};
 function acPickRender(){$('#acPick').innerHTML=ANIMALS.map(a=>`<button class="an${acPic===a.id?' on':''}" data-ac="${a.id}" style="--tc:#f7931a" aria-pressed="${acPic===a.id}"><img src="${PREV[0][a.id]}" alt=""><span>${esc(a.n)}</span></button>`).join('')}
 function openAcct(v){initOnline();if(!pool||!who)return;if(v==='key'&&!(who.acct&&acSk()))v='new';acView=v;
   for(const[id,k]of[['#acNew','new'],['#acKey','key'],['#acRest','rest']])$(id).hidden=k!==v;
@@ -2892,7 +2899,7 @@ async function acSave(){if(acBusy)return;const name=$('#acName').value.replace(/
     const base=ed?(acBase||await pool.get(relays,{kinds:[0],authors:[myPk]},{maxWait:2500}).then(e=>e&&parse(e)||{}).catch(()=>({}))):{};
     const pic=acPic?SITE+'/sprites/game/'+acPic+'.png':base.picture,m={...base,name,display_name:name,...(pic?{picture:pic}:{})};
     const ev=await signer({kind:0,created_at:now(),tags:[],content:JSON.stringify(m)}),rl=await writeRelays(myPk);await Promise.any(pool.publish(rl,ev));
-    const prev=ACC();store.set('wormstr_acct',{saved:prev&&prev.saved?1:0,name,animal:acPic||prev&&prev.animal||null});who={local:false,acct:true,name};
+    const prev=ACC();store.set('audit_wormstr_acct',{saved:prev&&prev.saved?1:0,name,animal:acPic||prev&&prev.animal||null});who={local:false,acct:true,name};
     PROF.set(myPk,{pic:typeof pic==='string'&&/^https:\/\//.test(pic)?pic:null,nm:name,ln:!!(m.lud16||m.lud06)});if(pic)$('#avatar').src=pic;
     $('#onName').value=name.slice(0,12);if(acPic&&acPic!==oChoice){oChoice=acPic;renderPick()}
     renderWho();renderOpens();if(!ed){loadMyMaps(myPk);loadCamp(myPk);loadClans(true)}$('#acctM').classList.remove('on');nstat(ed?'':tr('acctOk',name))}
@@ -2901,7 +2908,7 @@ function acRestore(){const v=$('#acNsecIn').value.trim();let sk=null;
   try{if(/^nsec1/.test(v)){const d=NT.nip19.decode(v);if(d.type==='nsec')sk=NT.utils.bytesToHex(d.data)}else if(/^[0-9a-f]{64}$/i.test(v))sk=v.toLowerCase()}catch(e){}
   if(!sk){$('#acRStat').textContent=tr('restBad');return}if(net){$('#acRStat').textContent=tr('outInGame');return}
   const cur=acSk(),a=ACC();if(cur&&cur!==sk&&who&&who.acct&&!(a&&a.saved)&&!confirm(tr('restLose')))return;
-  try{localStorage.setItem('wormstr_sk',sk)}catch(e){}store.set('wormstr_acct',{saved:1});store.set('wormstr_ext',null);store.set('wormstr_remote',null);
+  try{localStorage.setItem('audit_wormstr_sk',sk)}catch(e){}store.set('audit_wormstr_acct',{saved:1});store.set('audit_wormstr_ext',null);store.set('audit_wormstr_remote',null);
   guestKey();renderOpens();checkResume();loadClans(true);$('#acRStat').textContent=tr('restOk');setTimeout(()=>$('#acctM').classList.remove('on'),1200)}
 // la primera vez que hace algo que vale la pena no perder (clan, torneo), se le recuerda guardar la clave
 function acNudge(){const a=ACC();if(who&&who.acct&&a&&!a.saved&&!acNudged){acNudged=true;openAcct('key')}}
@@ -2917,7 +2924,7 @@ $('#acFile').addEventListener('click',()=>{const a=document.createElement('a'),u
   a.href=u;a.download='wormstr-'+(String(who&&who.name||'cuenta').replace(/[^\w-]+/g,'_').slice(0,20)||'cuenta')+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});
 $('#acQrB').addEventListener('click',async()=>{const box=$('#acQr');if(box.innerHTML){box.innerHTML='';$('#acQrB').textContent=tr('keyQr');return}
   try{if(!window.qrcode)await loadScript('vendor/qrcode.js');const q=qrcode(0,'M');q.addData(acNsec());q.make();box.innerHTML=q.createSvgTag({cellSize:4,margin:3,scalable:true});$('#acQrB').textContent=tr('keyQrHide')}catch(e){}});
-$('#acDone').addEventListener('click',()=>{const a=ACC();if(a)store.set('wormstr_acct',{...a,saved:1});$('#acctM').classList.remove('on');renderWho()});
+$('#acDone').addEventListener('click',()=>{const a=ACC();if(a)store.set('audit_wormstr_acct',{...a,saved:1});$('#acctM').classList.remove('on');renderWho()});
 $('#acctNag').addEventListener('click',()=>openAcct(who&&who.acct?'key':'new'));
 let who=null;
 function renderWho(){const on=!!who&&!who.local;renderMaps();
@@ -2929,7 +2936,7 @@ async function loadProfile(pk){if(!pool)return;try{
   const nm=m.display_name||m.name;if(nm){who.name=String(nm);renderWho();if(!teamNames.onName)$('#onName').value=String(nm).slice(0,12)}if(typeof m.picture==='string'&&/^https:\/\//.test(m.picture))$('#avatar').src=m.picture}catch(e){}finally{if(who&&!who.local&&(who.id||myPk)===pk){loadMyMaps(pk);loadCamp(pk);loadClans(true)}}}
 async function useExt(){
   if(!window.nostr){nstat(tr('noExt'));return false}
-  try{myPk=await window.nostr.getPublicKey();signer=t=>window.nostr.signEvent(t);who={local:false,name:null};renderWho();nstat('');store.set('wormstr_ext',1);store.set('wormstr_remote',null);
+  try{myPk=await window.nostr.getPublicKey();signer=t=>window.nostr.signEvent(t);who={local:false,name:null};renderWho();nstat('');store.set('audit_wormstr_ext',1);store.set('audit_wormstr_remote',null);
     await loadProfile(myPk);return true}catch(e){nstat(tr('extRejected'));return false}}
 /* Firmador remoto (NIP-46: Amber, Primal, nsec.app, bunker://…). El firmador se usa una sola vez:
    firma una "prueba" que dice que una clave de sesión local juega en nombre de tu npub. Los eventos
@@ -2938,18 +2945,18 @@ const PROOF_KIND=27172,hex=NT?NT.utils.bytesToHex:null,unhex=NT?NT.utils.hexToBy
 const R46=qs.get('relay')?[qs.get('relay')]:['wss://relay.nsec.app','wss://relay.damus.io','wss://relay.primal.net'];
 // devuelve la npub (hex) dueña de la clave pk si la prueba es válida
 const proofId=(p,pk)=>{try{if(p&&p.kind===PROOF_KIND&&Array.isArray(p.tags)&&p.tags.some(t=>t[0]==='p'&&t[1]===pk)&&NT.verifyEvent(p))return p.pubkey}catch(e){}return null};
-function useRemote(sv){const b=unhex(sv.sk),pk=NT.getPublicKey(b);if(proofId(sv.proof,pk)!==sv.id){store.set('wormstr_remote',null);return false}
+function useRemote(sv){const b=unhex(sv.sk),pk=NT.getPublicKey(b);if(proofId(sv.proof,pk)!==sv.id){store.set('audit_wormstr_remote',null);return false}
   myPk=pk;signer=t=>Promise.resolve(NT.finalizeEvent(t,b));who={local:false,id:sv.id,proof:sv.proof,name:null};renderWho();nstat('');$('#avatar').removeAttribute('src');loadProfile(sv.id);return true}
 let n46=null,rmSub=null,rmUri='';
 const n46lib=async()=>n46||(n46=await import('./vendor/nip46.mjs'));
 const loadScript=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.appendChild(e)});
 function rmStat(t,retry){$('#rmStat').textContent=t;$('#rmRetry').hidden=!retry;if(!/^rmAuth/.test(t))$('#rmAuth').hidden=true}
 function rmAuth(url){if(!/^https:\/\//.test(url))return;$('#rmStat').textContent=tr('rmAuth');const a=$('#rmAuth');a.href=url;a.hidden=false}
-function rmClose(){rmSub&&rmSub.close();rmSub=null;store.set('wormstr_rmpend',null);$('#remote').hidden=true}
+function rmClose(){rmSub&&rmSub.close();rmSub=null;store.set('audit_wormstr_rmpend',null);$('#remote').hidden=true}
 // muestra el QR / link nostrconnect:// y espera la respuesta del firmador.
 // Lo pendiente queda guardado: si el celular recarga la página al volver del firmador, sigue esperando.
 async function remoteStart(){initOnline();if(!pool||net)return;$('#remote').hidden=false;
-  let p=store.get('wormstr_rmpend');if(!p||now()-p.at>600||!/^[0-9a-f]{64}$/.test(p.sk||'')){p={sk:hex(NT.generateSecretKey()),secret:hex(NT.generateSecretKey()).slice(0,16),at:now()};store.set('wormstr_rmpend',p)}
+  let p=store.get('audit_wormstr_rmpend');if(!p||now()-p.at>600||!/^[0-9a-f]{64}$/.test(p.sk||'')){p={sk:hex(NT.generateSecretKey()),secret:hex(NT.generateSecretKey()).slice(0,16),at:now()};store.set('audit_wormstr_rmpend',p)}
   if(p.bp)return rmFinish(p);
   rmStat(tr('rmLoading'));let m;try{m=await n46lib()}catch(e){rmStat(tr('rmFail'),true);return}
   const img=SITE+'/icons/favicon-192.png';
@@ -2960,30 +2967,30 @@ async function remoteStart(){initOnline();if(!pool||net)return;$('#remote').hidd
 function rmListen(p){rmSub&&rmSub.close();const sk=unhex(p.sk),cpk=NT.getPublicKey(sk);
   rmSub=pool.subscribe(R46,{kinds:[24133],'#p':[cpk],since:p.at-30},{onevent:ev=>{
     try{const r=JSON.parse(NT.nip44.decrypt(ev.content,NT.nip44.getConversationKey(sk,ev.pubkey)));if(r.result!==p.secret)return}catch(e){return}
-    rmSub&&rmSub.close();rmSub=null;p.bp={pubkey:ev.pubkey,relays:R46,secret:p.secret};store.set('wormstr_rmpend',p);rmFinish(p)}})}
+    rmSub&&rmSub.close();rmSub=null;p.bp={pubkey:ev.pubkey,relays:R46,secret:p.secret};store.set('audit_wormstr_rmpend',p);rmFinish(p)}})}
 async function bunkerGo(){const v=$('#bunkerIn').value.trim();if(!v)return;initOnline();if(!pool||net)return;rmStat(tr('rmLoading'));
   let m,bp=null;try{m=await n46lib();bp=await m.parseBunkerInput(v)}catch(e){}
   if(!bp||!bp.pubkey||!bp.relays||!bp.relays.length){rmStat(tr('rmBad'));return}
-  rmSub&&rmSub.close();rmSub=null;const p={sk:hex(NT.generateSecretKey()),at:now(),bp,fresh:true};store.set('wormstr_rmpend',p);rmFinish(p)}
+  rmSub&&rmSub.close();rmSub=null;const p={sk:hex(NT.generateSecretKey()),at:now(),bp,fresh:true};store.set('audit_wormstr_rmpend',p);rmFinish(p)}
 // pide la npub y la firma de la prueba
 async function rmFinish(p){let m;try{m=await n46lib()}catch(e){rmStat(tr('rmFail'),true);return}
   const sk=unhex(p.sk),spk=NT.getPublicKey(sk);let s=null;
   try{s=m.BunkerSigner.fromBunker(sk,p.bp,{pool,timeout:120000,onauth:rmAuth});
-    if(p.fresh){rmStat(tr('rmWait'));await s.connect();p.fresh=false;store.set('wormstr_rmpend',p)}
+    if(p.fresh){rmStat(tr('rmWait'));await s.connect();p.fresh=false;store.set('audit_wormstr_rmpend',p)}
     rmStat(tr('rmProof'));const id=await s.getPublicKey();
     const proof=await s.signEvent({kind:PROOF_KIND,created_at:now(),tags:[['p',spk],['client','wormstr']],content:tr('proofTxt')});
     if(proofId(proof,spk)!==id)throw new Error('prueba inválida');
-    const sv={sk:p.sk,id,proof,bp:p.bp};store.set('wormstr_remote',sv);store.set('wormstr_ext',null);rmClose();useRemote(sv);renderOpens();checkResume()}
-  catch(e){console.warn('nip46',e);if(store.get('wormstr_rmpend'))rmStat(tr('rmFail'),true)}
+    const sv={sk:p.sk,id,proof,bp:p.bp};store.set('audit_wormstr_remote',sv);store.set('audit_wormstr_ext',null);rmClose();useRemote(sv);renderOpens();checkResume()}
+  catch(e){console.warn('nip46',e);if(store.get('audit_wormstr_rmpend'))rmStat(tr('rmFail'),true)}
   finally{try{s&&s.close()}catch(e){}}}
 $('#remoteBtn').addEventListener('click',remoteStart);
 $('#rmGo').addEventListener('click',bunkerGo);
 $('#bunkerIn').addEventListener('keydown',e=>{if(e.key==='Enter')bunkerGo()});
-$('#rmRetry').addEventListener('click',()=>{const p=store.get('wormstr_rmpend');if(p&&p.bp)rmFinish(p);else{store.set('wormstr_rmpend',null);remoteStart()}});
+$('#rmRetry').addEventListener('click',()=>{const p=store.get('audit_wormstr_rmpend');if(p&&p.bp)rmFinish(p);else{store.set('audit_wormstr_rmpend',null);remoteStart()}});
 $('#rmCancel').addEventListener('click',rmClose);
 $('#rmCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(rmUri);$('#rmCopy').textContent=tr('rmCopied');setTimeout(()=>$('#rmCopy').textContent=tr('rmCopy'),1600)}catch(e){}});
 // al volver de la app firmadora el navegador pudo haber cortado la conexión: escuchar de nuevo
-document.addEventListener('visibilitychange',()=>{const p=store.get('wormstr_rmpend');if(!document.hidden&&p&&!p.bp&&pool&&!$('#remote').hidden)rmListen(p)});
+document.addEventListener('visibilitychange',()=>{const p=store.get('audit_wormstr_rmpend');if(!document.hidden&&p&&!p.bp&&pool&&!$('#remote').hidden)rmListen(p)});
 async function pub(ev){try{await Promise.any(pool.publish(relays,ev))}catch(e){nstat(tr('pubFail'))}}
 async function sign(kind,tags,c){return signer({kind,created_at:now(),tags,content:JSON.stringify(c)})}
 async function send(c,eph){if(!net||net.spect)return;if(!eph)net.act=Date.now();pub(await sign(eph?EKIND:KIND,[['g',net.gid],['t','wormstr']],c))}
@@ -3042,12 +3049,12 @@ function auditPersist(){try{localStorage.setItem('audit.wormstr.solo.v1',JSON.st
 function auditSaveAmmo(){const t=teams[0];if(!t)return;WEAP.forEach((w,i)=>{const a=t.ammo[i];if((!w.animal||w.animal===t.animal)&&!((w.sub==='air'||w.sky)&&theme.noAir)){if(a===-1||a>=0)auditSave.ammo[w.id]=a}});auditPersist()}
 
 let MIS=null,lastMis=null,campFor=null;const MIS_MOVE=['soga','jetpack','paracaidas'];
-const campProg=()=>{const p=store.get('wormstr_camp');return p&&typeof p==='object'?p:{}};
+const campProg=()=>{const p=store.get('audit_wormstr_camp');return p&&typeof p==='object'?p:{}};
 const misStars=(ci,mi)=>{const v=(campProg()[CAMP[ci].id]||[])[mi];return Number.isInteger(v)?clamp(v,0,3):0};
 const campDone=ci=>CAMP[ci].mis.every((m,i)=>misStars(ci,i)>0);
 const campOpen=ci=>ci===0||campDone(ci-1);
 const misOpen=(ci,mi)=>campOpen(ci)&&(mi===0||misStars(ci,mi-1)>0);
-function setStars(ci,mi,st){const p=campProg(),id=CAMP[ci].id,l=Array.isArray(p[id])?p[id].slice(0,CAMP[ci].mis.length):[];if((l[mi]|0)>=st)return false;l[mi]=st;for(let i=0;i<CAMP[ci].mis.length;i++)l[i]=l[i]|0;p[id]=l;p.at=now();store.set('wormstr_camp',p);return true}
+function setStars(ci,mi,st){const p=campProg(),id=CAMP[ci].id,l=Array.isArray(p[id])?p[id].slice(0,CAMP[ci].mis.length):[];if((l[mi]|0)>=st)return false;l[mi]=st;for(let i=0;i<CAMP[ci].mis.length;i++)l[i]=l[i]|0;p[id]=l;p.at=now();store.set('audit_wormstr_camp',p);return true}
 const misAfter=(ci,mi)=>mi+1<CAMP[ci].mis.length?(misOpen(ci,mi+1)?[ci,mi+1]:null):ci+1<CAMP.length&&campOpen(ci+1)?[ci+1,0]:null;
 const bossName=m=>listaY((m.foes||[]).filter(f=>f.boss).map(f=>L2(BOSS[f.boss].n)));
 function misObj(m){const t=m.t,o=t==='bandera'?tr('misO_bandera',m.turns):t==='blanco'?tr('misO_blanco',m.k,m.turns):t==='cajas'?tr('misO_cajas',m.k,m.turns):t==='sobrevivir'?tr('misO_sobrevivir',m.turns):t==='jefe'?tr('misO_jefe',bossName(m)):
@@ -3130,7 +3137,7 @@ function misOver(i,why){const m=MIS.m,win=i>=0&&!!teams[i]&&teams[i].side===team
 // progreso en Nostr: un evento reemplazable (kind 30078, d=wormstr-camp) con las estrellas de cada misión; se junta quedándose con lo mejor
 function mergeCamp(o){if(!o||typeof o!=='object')return false;const p=campProg();let ch=false;
   for(const c of CAMP){const a=Array.isArray(o[c.id])?o[c.id]:[];const l=Array.isArray(p[c.id])?p[c.id]:[];for(let i=0;i<c.mis.length;i++){const v=clamp(a[i]|0,0,3);if(v>(l[i]|0)){l[i]=v;ch=true}else l[i]=l[i]|0}p[c.id]=l}
-  if(ch){p.at=now();store.set('wormstr_camp',p)}return ch}
+  if(ch){p.at=now();store.set('audit_wormstr_camp',p)}return ch}
 async function loadCamp(id){if(!id||!pool||campFor===id)return;campFor=id;
   try{const rl=[...new Set([...relays,...await writeRelays(id)])],evs=await pool.querySync(rl,{kinds:[MAPK],authors:[id],'#d':['wormstr-camp']},{maxWait:5000});
     for(const e of evs){if(e.pubkey!==id)continue;try{if(mergeCamp(JSON.parse(e.content)))renderCamp()}catch(_){}}}catch(e){console.warn('camp',e);campFor=null}}
@@ -3169,7 +3176,7 @@ async function createGame(sv){
   if(!sv){otraSemilla('O');setTimeout(()=>drawMapPrev('O'),50)}
   const np=sv?clamp(sv.np|0||2,2,4):oNp;
   net=newNet({gid,host:true,per,hp,sz,tt,sd,btc,map,info,seed,img,np});
-  store.set('wormstr_game',{gid,host:true,waiting:true,per,hp,sz,tt,sd,btc,map,info,seed,img,np,pk:myPk,at:now()});
+  store.set('audit_wormstr_game',{gid,host:true,waiting:true,per,hp,sz,tt,sd,btc,map,info,seed,img,np,pk:myPk,at:now()});
   const open=()=>net&&net.gid===gid&&sendLobby({t:'open',v:PROTO,g:gid,...info,per,hp,sz,tt,sd,map,np,k:1+net.joined.length,pl:net.joined.map(j=>j.pk)});net.open=open;
   subGame(gid);renderRoster();await open();
   net.hb=setInterval(()=>withNet(()=>{if(net&&net.gid===gid&&!net.started)open()}),60000);
@@ -3207,7 +3214,7 @@ function onGame(ev){
     net.started=true;clearTimeout(net.joinT);startGame(cfg);return}
   if(!net.started)return;
   if(c.t==='quit'&&multi()){const ti=teams.findIndex(t=>t.pk===ev.pubkey);if(ti>=0&&state!=='over')netSurr(ti,typeof c.n==='number'?c.n:net.turn,true);return}
-  if(c.t==='quit'){store.set('wormstr_game',null);if(!net.spect)achSoon();if(net.spect){closed.set('L'+net.gid,now());lives.delete(net.gid)}if(net.host&&!net.spect){clearInterval(net.live);sendLobby({t:'done',g:net.gid})}banner(tr('rivalLeft'),tr('gameEnded'));setTimeout(()=>{leaveNet(false);state='setup';active=null;$('#hud').classList.remove('on');$('#setup').classList.add('on')},2200);return}
+  if(c.t==='quit'){store.set('audit_wormstr_game',null);if(!net.spect)achSoon();if(net.spect){closed.set('L'+net.gid,now());lives.delete(net.gid)}if(net.host&&!net.spect){clearInterval(net.live);sendLobby({t:'done',g:net.gid})}banner(tr('rivalLeft'),tr('gameEnded'));setTimeout(()=>{leaveNet(false);state='setup';active=null;$('#hud').classList.remove('on');$('#setup').classList.add('on')},2200);return}
   if(!teams.some(t=>t.pk===ev.pubkey))return;
   if(c.t==='surr'){const ti=teams.findIndex(t=>t.pk===ev.pubkey);if(ti>=0&&state!=='over'){if(multi())netSurr(ti,typeof c.n==='number'?c.n:net.turn,false);else surrender(ti)}return}
   if(c.t==='bye'){if(state==='over'&&!net.spect){(net.byes=net.byes||new Set()).add(ev.pubkey);const nm=(teams.find(t=>t.pk===ev.pubkey)||{}).name||'?';
@@ -3229,7 +3236,7 @@ function startHosted(){net.started=true;clearInterval(net.hb);clearTimeout(net.j
   send({t:'start',cfg});if(!net.priv)sendLobby({t:'close',g:net.gid});liveBeat(cfg);startGame(cfg)}
 function sendRoster(){send({t:'roster',np:net.np,pl:[{pk:myPk,name:net.info.name},...net.joined.map(j=>({pk:j.pk,name:j.name}))]},true)}
 function renderRoster(){const r=$('#roster');if(!r||!net||!net.host)return;const k=1+net.joined.length;r.textContent=tr('rosterTxt',k,net.np,[net.info.name,...net.joined.map(j=>j.name)].join(', '))+(k<net.np?' · '+tr('missing',net.np-k):'')}
-function leaveNet(notify){if(!net)return;clearInterval(net.hb);clearInterval(net.live);clearTimeout(net.joinT);if(!net.spect)store.set('wormstr_game',null);if(notify&&net.started&&state!=='over')send({t:'quit',n:net.turn});else if(net.host&&!net.started&&!net.priv)sendLobby({t:'close',g:net.gid});else if(!net.host&&!net.started&&!net.spect)send({t:'leave'});
+function leaveNet(notify){if(!net)return;clearInterval(net.hb);clearInterval(net.live);clearTimeout(net.joinT);if(!net.spect)store.set('audit_wormstr_game',null);if(notify&&net.started&&state!=='over')send({t:'quit',n:net.turn});else if(net.host&&!net.started&&!net.priv)sendLobby({t:'close',g:net.gid});else if(!net.host&&!net.started&&!net.spect)send({t:'leave'});
   gameSub&&gameSub.close();gameSub=null;net=null;$('#waiting').hidden=true;$('#create').hidden=false;$('#hud').classList.remove('remote');nstat('')}
 /* ---------- revancha ---------- */
 let rmOffer=null,rmEarly=null;
@@ -3318,7 +3325,7 @@ async function showBadges(){const id=myId(),aw=AWD.get(id);if(!id||!aw||!canPost
   catch(e){console.warn('insignias perfil',e);$('#achStat').textContent=tr(e&&e.message==='reconnect'?'postReconnect':'achShowFail');if(b)b.disabled=false}}
 $('#achPane').addEventListener('click',e=>{if(e.target.closest('#achShow'))showBadges()});
 // avisa las insignias nuevas (comparando con las que ya había visto este dispositivo para esa identidad)
-function achCheck(){if(!rankData)return;const id=rankData.me;if(!id)return;const key='wormstr_ach_'+id.slice(0,16),got=achOf(id),old=store.get(key);
+function achCheck(){if(!rankData)return;const id=rankData.me;if(!id)return;const key='audit_wormstr_ach_'+id.slice(0,16),got=achOf(id),old=store.get(key);
   store.set(key,got);if($('#achBox')&&$('#achBox').open)renderAch();if(!Array.isArray(old))return;
   const nw=got.filter(k=>!old.includes(k));if(!nw.length)return;const t=nw.map(k=>ACH.find(a=>a[0]===k)[1]+' '+achName(k)).join(' · ');
   if($('#over').classList.contains('on')||state==='over'){const p=$('#achNew');p.innerHTML=esc(tr('achNew'))+'<br>'+nw.map(k=>`<img src="${achImg(k)}" alt="" width="72" height="72" style="margin:6px 3px 0">`).join('')+'<br>'+esc(nw.map(achName).join(' · '));p.hidden=false}else banner(tr('achNew'),t);sfx('win')}
@@ -3579,8 +3586,8 @@ async function openPost(kind){initOnline();if(!pool)return;postCtx={kind,tags:[[
     $('#postTxt').value=tr(won===myT?'postWin':'postLose',rv||tr('rival'),PLUR[t.animal]||'',turnNo)}
   $('#post').classList.add('on')}
 async function signReal(ev){if(!ev.tags.some(t=>t[0]==='client'))ev={...ev,tags:[...ev.tags,['client','Wormstr']]};if(who&&who.acct)return signer(ev);
-  if(store.get('wormstr_ext')&&window.nostr)return window.nostr.signEvent(ev);
-  const sv=store.get('wormstr_remote');if(!sv||!sv.bp)throw new Error('reconnect');
+  if(store.get('audit_wormstr_ext')&&window.nostr)return window.nostr.signEvent(ev);
+  const sv=store.get('audit_wormstr_remote');if(!sv||!sv.bp)throw new Error('reconnect');
   $('#postStat').textContent=tr('postRemote');const m=await n46lib(),s=m.BunkerSigner.fromBunker(unhex(sv.sk),sv.bp,{pool,timeout:120000,onauth:u=>window.open(u,'_blank')});
   try{return await s.signEvent(ev)}finally{try{s.close()}catch(e){}}}
 async function doPost(){const txt=$('#postTxt').value.trim();if(!txt||!canPost())return;$('#postGo').disabled=true;$('#postStat').textContent=tr('postSigning');
@@ -3591,7 +3598,7 @@ async function doPost(){const txt=$('#postTxt').value.trim();if(!txt||!canPost()
   catch(e){console.warn('post',e);$('#postStat').textContent=tr(e&&e.message==='reconnect'?'postReconnect':'postFail');$('#postGo').disabled=false}}
 /* ---------- billetera (NWC, NIP-47) y zaps (NIP-57) ---------- */
 // la conexión se guarda por identidad, solo en este navegador
-const nwcAll=()=>store.get('wormstr_nwc')||{},nwcId=()=>who&&!who.local?(who.id||myPk):null,nwcUri=()=>{const id=nwcId();return id&&nwcAll()[id]||null};
+const nwcAll=()=>store.get('audit_wormstr_nwc')||{},nwcId=()=>who&&!who.local?(who.id||myPk):null,nwcUri=()=>{const id=nwcId();return id&&nwcAll()[id]||null};
 // Cifrado de los pedidos: NIP-44 si la billetera lo anuncia en su evento de información (kind 13194, etiqueta "encryption"),
 // si no, NIP-04 (el de siempre, que entienden todas). Lo que anuncia cada billetera se recuerda mientras dure la sesión.
 const nwcEnc=new Map();
@@ -3613,12 +3620,12 @@ async function nwcReq(uri,method,params,ms=60000){const c=NT.nip47.parseConnecti
 /* ---------- avisos del sistema: empezó tu partida / alguien armó una partida. Solo si los activaste y la página no está a la vista.
    En la web usa las notificaciones del navegador; en la app, las notificaciones locales de Android (funcionan mientras la app siga abierta en segundo plano). */
 const LN=()=>IN_APP&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
-let notifOn=store.get('wormstr_notif')===1;
+let notifOn=store.get('audit_wormstr_notif')===1;
 function renderNotif(msg){$('#notifSub').textContent=tr(IN_APP?'notifSubApp':'notifSub');$('#notifBtn').textContent=tr(notifOn?'notifOff':'notifOn');$('#notifStat').textContent=msg||''}
-async function notifToggle(){if(notifOn){notifOn=false;store.set('wormstr_notif',null);renderNotif();return}
+async function notifToggle(){if(notifOn){notifOn=false;store.set('audit_wormstr_notif',null);renderNotif();return}
   try{const ln=LN();if(ln){const r=await ln.requestPermissions();if(r.display!=='granted'){renderNotif(tr('notifDenied'));return}}
     else{if(!('Notification'in window)){renderNotif(tr('notifNo'));return}const r=await Notification.requestPermission();if(r!=='granted'){renderNotif(tr('notifDenied'));return}}
-    notifOn=true;store.set('wormstr_notif',1);renderNotif()}catch(e){renderNotif(tr('notifNo'))}}
+    notifOn=true;store.set('audit_wormstr_notif',1);renderNotif()}catch(e){renderNotif(tr('notifNo'))}}
 $('#notifBtn').addEventListener('click',notifToggle);
 function notify(title,body,tag){if(!notifOn||replaying||!document.hidden&&document.hasFocus())return;
   const ln=LN();if(ln){ln.schedule({notifications:[{id:Date.now()%2e9|0,title,body:body||''}]}).catch(()=>{});return}
@@ -3626,11 +3633,11 @@ function notify(title,body,tag){if(!notifOn||replaying||!document.hidden&&docume
 function openSet(){renderNotif();const on=!!nwcId(),acc=!!who&&!who.local;$('#setAcc').hidden=!acc;if(acc)$('#setWho').textContent=tr('accIn',(n=>n?n+' · ':'')(profName(who.id||myPk,''))+short(who.id||myPk));$('#nwcIn').value='';$('#nwcIn').disabled=!on;$('#nwcGo').disabled=!on;$('#nwcOff').hidden=!nwcUri();$('#nwcStat').textContent=!on?tr('nwcNeedLogin'):nwcUri()?tr('nwcOn'):'';$('#setM').classList.add('on')}
 async function nwcConnect(){const uri=$('#nwcIn').value.trim(),id=nwcId();if(!id)return;let ok=false;try{const c=NT.nip47.parseConnectionString(uri);ok=!!(c&&c.pubkey&&c.relay&&c.secret)}catch(e){}
   if(!ok){$('#nwcStat').textContent=tr('nwcBad');return}$('#nwcGo').disabled=true;$('#nwcStat').textContent=tr('nwcChecking');
-  const all=nwcAll();all[id]=uri;store.set('wormstr_nwc',all);
+  const all=nwcAll();all[id]=uri;store.set('audit_wormstr_nwc',all);
   try{const m=await nwcReq(uri,'get_balance',{},10000);$('#nwcStat').textContent=tr('nwcOk',m&&m.result&&isFinite(m.result.balance)?Math.floor(m.result.balance/1000):null)}catch(e){$('#nwcStat').textContent=tr('nwcSaved')}
   $('#nwcIn').value='';$('#nwcGo').disabled=false;$('#nwcOff').hidden=false}
 $('#setBtn').addEventListener('click',openSet);$('#setClose').addEventListener('click',()=>$('#setM').classList.remove('on'));$('#nwcGo').addEventListener('click',nwcConnect);
-$('#nwcOff').addEventListener('click',()=>{const id=nwcId(),all=nwcAll();if(id)delete all[id];store.set('wormstr_nwc',all);openSet()});
+$('#nwcOff').addEventListener('click',()=>{const id=nwcId(),all=nwcAll();if(id)delete all[id];store.set('audit_wormstr_nwc',all);openSet()});
 // zap durante la partida: a cualquier equipo (menos el tuyo), seas jugador o espectador
 let zapTo=null,zapAmt=100,zapExt=null;
 function zapTargets(){return teams.map((t,i)=>({i,id:t.id,name:t.name})).filter(x=>x.id&&x.id!==nwcId()&&teams[x.i].pk!==myPk)}
@@ -3694,24 +3701,24 @@ $('#postInv').addEventListener('click',()=>openPost('inv'));
 $('#postRes').addEventListener('click',()=>openPost('res'));
 $('#postGo').addEventListener('click',doPost);
 $('#postCancel').addEventListener('click',()=>$('#post').classList.remove('on'));
-function tab(o){const k=o==='c'?'c':'l';store.set('wormstr_tab',k==='o'?'o':null);for(const[b,p,v]of[['#tabL','#paneL','l'],['#tabO','#paneO','o'],['#tabC','#paneC','c']]){$(b).classList.toggle('on',k===v);$(p).hidden=k!==v}if(k==='o')initOnline();if(k==='c')renderCamp()}
+function tab(o){const k=o==='c'?'c':'l';store.set('audit_wormstr_tab',k==='o'?'o':null);for(const[b,p,v]of[['#tabL','#paneL','l'],['#tabO','#paneO','o'],['#tabC','#paneC','c']]){$(b).classList.toggle('on',k===v);$(p).hidden=k!==v}if(k==='o')initOnline();if(k==='c')renderCamp()}
 $('#tabL').addEventListener('click',()=>tab(false));$('#tabC').addEventListener('click',()=>tab('c'));$('#tabO').addEventListener('click',()=>tab(true));
 // cerrar sesión: vuelve a la clave de invitado (también desde ⚙️ Ajustes, que en el celu queda más a mano)
 function logout(){if(!pool||!who||who.local)return true;if(net){nstat(tr('outInGame'));return false}
-  if(who.acct){const a=ACC();if(!(a&&a.saved)&&!confirm(tr('outLose')))return true;store.set('wormstr_acct',null);try{localStorage.removeItem('wormstr_sk')}catch(e){}}store.set('wormstr_ext',null);store.set('wormstr_remote',null);guestKey();renderOpens();checkResume();loadClans(true);return true}
+  if(who.acct){const a=ACC();if(!(a&&a.saved)&&!confirm(tr('outLose')))return true;store.set('audit_wormstr_acct',null);try{localStorage.removeItem('audit_wormstr_sk')}catch(e){}}store.set('audit_wormstr_ext',null);store.set('audit_wormstr_remote',null);guestKey();renderOpens();checkResume();loadClans(true);return true}
 $('#setOut').addEventListener('click',()=>{initOnline();if(logout())$('#setM').classList.remove('on');else $('#nwcStat').textContent=tr('outInGame')});
 $('#nip07').addEventListener('click',()=>{initOnline();if(!pool)return;if(who&&!who.local){logout();return}if(net)return;useExt().then(ok=>{if(ok){renderOpens();checkResume()}})});
 $('#create').addEventListener('click',createGame);
 $('#cancel').addEventListener('click',()=>{fgNet();leaveNet(false)});
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#link').textContent);$('#copy').textContent=tr('copied')}catch(e){$('#copy').textContent=tr('copyHand')}setTimeout(()=>$('#copy').textContent=tr('copy'),1600)});
 $('#openList').addEventListener('click',e=>{if(e.target.closest('button[data-reload]'))return location.reload();const b=e.target.closest('button[data-g]');if(b)joinGame(b.dataset.g)});
-$('#saveRelays').addEventListener('click',()=>{const l=$('#relays').value.split(/\s+/).filter(x=>/^wss?:\/\/\S+$/.test(x));if(!l.length)return;relays=l;try{localStorage.setItem('wormstr_relays',JSON.stringify(l))}catch(e){}if(pool){subLobby();nstat(tr('relaysOk'))}});
+$('#saveRelays').addEventListener('click',()=>{const l=$('#relays').value.split(/\s+/).filter(x=>/^wss?:\/\/\S+$/.test(x));if(!l.length)return;relays=l;try{localStorage.setItem('audit_wormstr_relays',JSON.stringify(l))}catch(e){}if(pool){subLobby();nstat(tr('relaysOk'))}});
 for(const b of document.querySelectorAll('#segNp button'))b.addEventListener('click',()=>{oNp=+b.textContent;for(const o of document.querySelectorAll('#segNp button'))o.classList.toggle('on',o===b)});
 for(const b of document.querySelectorAll('#segO button'))b.addEventListener('click',()=>{oPer=+b.textContent;for(const o of document.querySelectorAll('#segO button'))o.classList.toggle('on',o===b)});
 // Retomar: baja el historial de la partida de los relays y lo vuelve a simular al instante
 // (el terreno roto no viaja en los snapshots, así que hay que repetir los disparos).
-function checkResume(){const sv=store.get('wormstr_game'),box=$('#resume');box.hidden=true;
-  if(!sv||sv.pk!==myPk||now()-sv.at>3*3600||(net&&net.gid===sv.gid)){if(sv&&now()-sv.at>3*3600)store.set('wormstr_game',null);return}
+function checkResume(){const sv=store.get('audit_wormstr_game'),box=$('#resume');box.hidden=true;
+  if(!sv||sv.pk!==myPk||now()-sv.at>3*3600||(net&&net.gid===sv.gid)){if(sv&&now()-sv.at>3*3600)store.set('audit_wormstr_game',null);return}
   if(sv.waiting){createGame(sv);return}
   const rv=(sv.cfg.players||[]).filter(p=>p.pk!==myPk);$('#resumeTxt').textContent=tr('resumeTxt',rv.length?rv.map(p=>p.name).join(', '):'?');box.hidden=false}
 // vuelve a simular al instante todo lo que ya pasó (los disparos guardados en los relays)
@@ -3721,24 +3728,24 @@ function replayAll(){
     if(state==='settle'&&settleT>1&&!endOf()&&!net.gone.has(curPk()))break;
     if(state==='flying'&&projs.some(p=>p.puppet&&!gxOf(p))&&!net.gone.has(curPk()))break}
   replaying=false;pc=0;shake=0;for(const u of units){u.cheerT=0;if(u.dead){u.sinkT=null;u.obj.visible=false}}for(const f of floats){scene.remove(f.s);f.s.material.map.dispose()}floats=[]}
-async function resumeGame(){const sv=store.get('wormstr_game');$('#resume').hidden=true;if(!sv||!sv.cfg)return;initOnline();nstat(tr('resuming'));
+async function resumeGame(){const sv=store.get('audit_wormstr_game');$('#resume').hidden=true;if(!sv||!sv.cfg)return;initOnline();nstat(tr('resuming'));
   const pks=sv.cfg.players.map(p=>p.pk);let evs=[];try{evs=await pool.querySync(relays,{kinds:[KIND],'#g':[sv.gid]},{maxWait:5000})}catch(e){}
   net=newNet({gid:sv.gid,host:sv.host,hostPk:sv.hostPk,started:true});
   for(const ev of evs){if(!pks.includes(ev.pubkey))continue;seen.add(ev.id);const c=parse(ev);if(!c)continue;
     if(pks.length>2&&(c.t==='quit'||c.t==='surr')){net.pendS.push({ti:pks.indexOf(ev.pubkey),n:typeof c.n==='number'?c.n:0});if(c.t==='quit')net.gone.add(ev.pubkey);continue}
-    if(c.t==='quit'){net=null;store.set('wormstr_game',null);nstat(tr('gameGone'));return}
-    if(c.t==='surr'){net=null;store.set('wormstr_game',null);nstat(tr('gameGone'));return}
+    if(c.t==='quit'){net=null;store.set('audit_wormstr_game',null);nstat(tr('gameGone'));return}
+    if(c.t==='surr'){net=null;store.set('audit_wormstr_game',null);nstat(tr('gameGone'));return}
     addHist(c,ev.pubkey)}
   subGame(sv.gid);replaying=true;startGame(sv.cfg);replayAll();
-  if(state==='over'){store.set('wormstr_game',null);return}
+  if(state==='over'){store.set('audit_wormstr_game',null);return}
   nstat('');send({t:'back',n:net.turn});if(sv.host&&state!=='over')liveBeat(sv.cfg);
   if(state==='aim'){const t=teams[turnTeam];timer=TURN;$('#hud').classList.toggle('remote',!isMine());banner(tr('turnOf',t.name),isMine()?active.name+' · '+tr('windDir',wind):tr('waitMove'))}hud()}
 $('#resumeGo').addEventListener('click',resumeGame);
-$('#resumeDrop').addEventListener('click',()=>{const sv=store.get('wormstr_game');$('#resume').hidden=true;if(sv&&pool){net=newNet({gid:sv.gid,started:true});send({t:'quit'});net=null}store.set('wormstr_game',null)});
+$('#resumeDrop').addEventListener('click',()=>{const sv=store.get('audit_wormstr_game');$('#resume').hidden=true;if(sv&&pool){net=newNet({gid:sv.gid,started:true});send({t:'quit'});net=null}store.set('audit_wormstr_game',null)});
 addEventListener('pagehide',()=>{if(net&&net.host&&!net.started&&!net.priv)sendLobby({t:'close',g:net.gid})});
 setInterval(()=>{if(pool&&!$('#paneO').hidden)renderOpens()},30000);
 
-function setLang(l){if(l===LANG||!LANGS[l])return;LANG=l;try{localStorage.setItem('wormstr_lang',l)}catch(e){}applyStatic();localize();renderCamp();renderPick();renderMaps();renderWho();renderBN();renderSnd();if($('#sbBar').classList.contains('on'))renderSb();if(pool)renderOpens();
+function setLang(l){if(l===LANG||!LANGS[l])return;LANG=l;try{localStorage.setItem('audit_wormstr_lang',l)}catch(e){}applyStatic();localize();renderCamp();renderPick();renderMaps();renderWho();renderBN();renderSnd();if($('#sbBar').classList.contains('on'))renderSb();if(pool)renderOpens();
   const n=$('#n1');if(rival&&['Compu','CPU'].includes(n.value))n.value=tr('cpu');for(const i of[2,3]){const m=$('#n'+i);if(aiOf[i]&&['Compu','CPU'].includes(m.value))m.value=tr('cpu')}if(customMask&&mapSel.L==='imagen')imgNote('L');if(teams.length)hud()}
 $('#lang').addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(b)setLang(b.dataset.lang)});
 renderWho();renderBN();renderSnd();for(const i of[2,3])if(!teamNames['n'+i])$('#n'+i).value=tr('cpu');
@@ -3829,6 +3836,37 @@ function camUpdate(dt){
   camera.position.set(camX+sx,y3+sy+vh*.1,dist);camera.lookAt(camX+sx,y3+sy,0);
 }
 let last=performance.now(),lastTxt='',lastPow=-1,lastLow=null;
+const auditImages=new Map();
+function auditImage(id){if(!auditImages.has(id)){const im=new Image();im.src=sprURL(id);auditImages.set(id,im)}return auditImages.get(id)}
+function auditDraw2D(g,cv){
+  const w=cv.width,h=cv.height,s=h/(curVH||700),ox=w/2-camX*s,oy=h/2-camY*s;
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#537f9c';g.fillRect(0,0,w,h);if(skyC.width)g.drawImage(skyC,0,0,w,h);
+  // Reuse the original layered landscape textures, not a simplified replacement map.
+  for(const l of lejos){if(!l.m.visible||!l.c.width||!l.c.height)continue;let z=l.m.position.z||-700,par=1/(1+Math.abs(z)/1100),sw=l.m.scale.x*s*par,sh=l.m.scale.y*s*par;if(sw<2||sh<2)continue;g.globalAlpha=.88;g.drawImage(l.c,w/2+(l.m.position.x-camX)*s*par-sw/2,h/2+(H-l.m.position.y-camY)*s*par-sh/2,sw,sh)}
+  g.globalAlpha=1;g.save();g.translate(ox,oy);g.scale(s,s);
+  for(const c of clouds){const sw=330*c.scale.x,sh=142*c.scale.y;if(c.material.map&&c.material.map.image){g.globalAlpha=.55;g.drawImage(c.material.map.image,c.position.x-sw/2,H-c.position.y-sh/2,sw,sh)}}
+  g.globalAlpha=1;
+  if(bc.width>1){g.globalAlpha=.66;g.drawImage(bc,0,0,W,H);g.globalAlpha=1}
+  if(tc.width>1)g.drawImage(tc,0,0,W,H);
+  const wy=wVis,grad=g.createLinearGradient(0,wy,0,wy+180);grad.addColorStop(0,'rgba(32,146,178,.87)');grad.addColorStop(1,'#0b405d');g.fillStyle=grad;g.fillRect(-W,wy,W*3,H+500);
+  g.lineWidth=2;g.strokeStyle='rgba(171,243,255,.7)';g.beginPath();for(let x=-W;x<W*2;x+=12){const y=wy+2*Math.sin(x*.025+TT*2);if(x===-W)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
+  const cir=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()};
+  for(const v of graves){g.fillStyle='#596571';g.fillRect(v.x-6,v.y-15,12,15);g.fillStyle='#c3d3d6';g.fillRect(v.x-4,v.y-12,8,2)}
+  for(const t of traps){const x=t.x,y=t.y;cir(x,y-4,5,'#444b42');cir(x,y-6,2,'#ff5950')}
+  for(const c of crates){if(c.gone)continue;g.fillStyle='#6d4427';g.fillRect(c.x-10,c.y-18,20,18);g.strokeStyle='#ffdd82';g.lineWidth=2;g.strokeRect(c.x-10,c.y-18,20,18);g.fillStyle='#fff';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText(c.kind<0?'+':'★',c.x,c.y-4);if(!c.landed){g.fillStyle='#f4c868';g.beginPath();g.ellipse(c.x,c.y-38,19,10,0,Math.PI,2*Math.PI);g.fill();g.strokeStyle='#e5dddd';g.beginPath();g.moveTo(c.x-19,c.y-37);g.lineTo(c.x-7,c.y-18);g.moveTo(c.x+19,c.y-37);g.lineTo(c.x+7,c.y-18);g.stroke()}}
+  for(const u of units){if(u.dead)continue;const t=teams[u.team],im=auditImage(t.animal),sz=52*(u.bod.scale.y>1.3?1.4:1);g.save();g.translate(u.x,u.y);g.scale(u.facing<0?-1:1,1);g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(0,0,19,4,0,0,7);g.fill();if(im.complete&&im.naturalWidth){let ih=sz,iw=sz*im.naturalWidth/im.naturalHeight;g.drawImage(im,-iw/2,-ih,iw,ih)}else{cir(0,-15,13,t.color);cir(6,-20,5,'#fff');cir(8,-20,2,'#000')}g.restore();
+    if(u.frozen){g.fillStyle='rgba(125,220,255,.4)';g.fillRect(u.x-19,u.y-49,38,49)}
+    g.font='bold '+Math.max(12,10/s)+'px sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#18262c';g.strokeText(u.name,u.x,u.y-sz-13);g.fillStyle=t.color;g.fillText(u.name,u.x,u.y-sz-13);g.fillStyle='#142531';g.fillRect(u.x-24,u.y-sz-9,48,6);g.fillStyle=t.ai?'#f3a64c':'#74e3a1';g.fillRect(u.x-24,u.y-sz-9,48*Math.min(1,u.hp/(u.mhp||MAXHP)),6);g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText(String(u.hp),u.x,u.y-sz+9);
+    if(active===u&&state==='aim'){g.fillStyle='#fff';g.beginPath();g.moveTo(u.x-7,u.y-sz-35);g.lineTo(u.x+7,u.y-sz-35);g.lineTo(u.x,u.y-sz-25);g.fill();g.strokeStyle='#fff4ca';g.lineWidth=2;g.beginPath();g.moveTo(u.x,u.y-16);g.lineTo(u.x+Math.cos(u.aim)*u.facing*32,u.y-16-Math.sin(u.aim)*32);g.stroke()}
+  }
+  for(const p of projs){if(p.t<p.delay)continue;g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(p.vy||0,p.vx||1));g.fillStyle=p.w.kind==='guided'?'#ffe080':'#eff0db';g.fillRect(-10,-3,20,6);g.fillStyle='#d3593e';g.beginPath();g.moveTo(10,-4);g.lineTo(16,0);g.lineTo(10,4);g.fill();g.restore()}
+  for(const m of [...aimDots,...trajDots,landMark,tmark,ret,ropeMark]){if(!m.visible)continue;let x=m.position.x,y=H-m.position.y,r=m===tmark?10:m===landMark||m===ret?6:2;if(r<3)cir(x,y,r,'#fff');else{g.strokeStyle=m===tmark?'#7dff7a':'#ffe267';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.stroke()}}
+  if(ropeLine.visible&&active&&active.rope){g.strokeStyle='#e8c27a';g.lineWidth=2;g.beginPath();g.moveTo(active.rope.ax,active.rope.ay);g.lineTo(active.x,active.y-16);g.stroke()}
+  for(let i=0;i<pc;i++){g.globalAlpha=pAl[i];cir(pPos[i*3],H-pPos[i*3+1],Math.max(.7,pSz[i]/2),'rgb('+[0,1,2].map(k=>Math.round(pCol[i*3+k]*255)).join(',')+')')}g.globalAlpha=1;
+  for(const f of floats){let m=f.s,im=m.material.map&&m.material.map.image;if(im){g.globalAlpha=m.material.opacity;g.drawImage(im,m.position.x-m.scale.x/2,H-m.position.y-m.scale.y/2,m.scale.x,m.scale.y)}}g.globalAlpha=1;
+  g.restore();
+}
+
 function loop(now){requestAnimationFrame(loop);
   if(state==='setup'&&now-last<32)return; // en el menú alcanza con ~30 fps
   const dt=Math.min(.05,(now-last)/1000);last=now;TT+=dt;
