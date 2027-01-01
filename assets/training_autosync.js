@@ -34,12 +34,17 @@ function mergeList(L,R,B,idOf,canon,numeric){
   L.forEach(function(x){var id=idOf(x),r=rm[id],hx=h(x);
     if(r===undefined){ if(id in B&&B[id]===hx)return; /* 雲端刪了、本機沒動 → 跟著刪 */ out.push(x);return }
     if(hx===h(r)){out.push(x);return}
-    if(id in B){ out.push(B[id]===hx?Object.assign({},x,r):x); /* 只有雲端改→用雲端（本機多的欄位留著）；本機改或兩邊都改→本機 */ return }
+    if(id in B){ out.push(B[id]===hx?Object.assign({},x,r):(numeric&&x.months?keepDone(x,r):x)); /* 只有雲端改→用雲端（本機多的欄位留著）；本機改或兩邊都改→本機 */ return }
     if(numeric&&nm(x)!==nm(r)){out.push(r);extra.push(x);return} /* 撞號：雲端那筆保留原號，本機那筆換新號 */
     out.push(hasB?x:Object.assign({},x,r))}); /* 整台沒同步過 → 雲端為準 */
   R.forEach(function(x){var id=idOf(x);if(id in lm)return;if(id in B&&B[id]===h(x))return; /* 本機刪了、雲端沒動 → 刪 */ out.push(x)});
   if(extra.length){var mx=0;out.forEach(function(x){var n=Number(x.id);if(n>mx)mx=n});extra.forEach(function(x){var c=JSON.parse(J(x));c.id=++mx;out.push(c)})}
   return {out:out,base:mk(out,idOf,canon)}}
+/* 2027-01-01：兩邊都改過同一門課時，月份格逐格比：已執行＞取消＞延後＞計劃＞空白，
+   不讓舊裝置的「延後」把別台已標的「已執行」蓋掉。其他欄位照舊以本機為準。 */
+var RANK={2:4,4:3,3:2,1:1,0:0};
+function keepDone(x,r){var o=JSON.parse(J(x)),cell=function(a,b){for(var k=1;k<=12;k++){var p=N_(a[k]),q=N_((b||{})[k]);if((RANK[q]||0)>(RANK[p]||0))a[k]=q}};
+  o.months=o.months||{};var rm=r.months||{};cell(o.months,rm);var ry=rm._years||{};Object.keys(ry).forEach(function(y){var ys=o.months._years=o.months._years||{};cell(ys[y]=ys[y]||{},ry[y])});return o}
 function mk(a,idOf,canon){var b={};a.forEach(function(x){b[idOf(x)]=hash(J(canon(x)))});return b}
 function mergeAll(Lc,Rm,B){B=B||null;var sid=function(x){return String(x.id)};
   var t=mergeList(Lc.trainings,Rm.trainings,B&&(B.t||{}),sid,cT,true),l=mergeList(Lc.library,Rm.library,B&&(B.l||{}),sid,cL,true);
@@ -94,6 +99,7 @@ function run(why){
       /* 抓雲端／上傳的這幾秒內本機又改了：這次的結果不套用、基準也不更新（不然剛改的會被蓋掉或被當成刪除），馬上再跑一次 */
       if(sig()!==sig0){st.again=true;st.last=Date.now();return true}
       if(needDown){if(!st.xhold)writeExtra();setLocal(m);if(!st.xhold&&applyExtra(true))writeExtra()}saveBase(m.base);st.sig=sig();st.last=Date.now();
+      if(!st.marked){st.marked=true;setTimeout(function(){try{autoMarkPastPending();renderActive()}catch(e){}},200)}
       mark(true);if(needDown&&why!=='open'&&typeof toast==='function')toast((typeof LANG!=='undefined'&&LANG==='en')?'☁ Training data updated from cloud':'☁ 已載入雲端最新培訓資料','ok');return true};
     if(!needUp)return fin();
     return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},body:J({action:'saveAll',trainings:m.trainings,records:m.records,library:m.library,by:'autosync'})}).then(function(r){return r.json()}).then(function(u){

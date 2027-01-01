@@ -205,7 +205,7 @@ pre.tg{white-space:pre-wrap;word-break:break-word;font-family:var(--f);font-size
 <div class="mask" id="mask" onclick="closeD()"></div>
 <aside class="drawer" id="drawer"><div class="dh"><div id="dtitle"></div><button class="x" onclick="closeD()">×</button></div><div class="db" id="dbody"></div></aside>
 <div id="toast"></div><div id="tip"></div>
-<script src="assets/ac_audit_engine.js?v=5"></script>
+<script src="assets/ac_audit_engine.js?v=6"></script>
 <script src="assets/ac_audit_dash_en.js?v=3"></script>
 <script>
 const GAS_DEFAULT='https://script.google.com/macros/s/AKfycbxOXfNmyfqZI6f9Uc__hxcmuiQt-QowkULw23GggAKM6nZ1mQ8DcOx5rwxa7d0obpIf/exec';
@@ -340,7 +340,7 @@ function render(){
   <div class="seg noprint">${[['open','未結'],['closed','已結'],['all','全部']].map(x=>`<button class="${CAPF===x[0]?'on':''}" onclick="CAPF='${x[0]}';render();location.hash='s-cap'">${x[1]}</button>`).join('')}</div></div>
   <div class="card"><div class="rows">${capsShow.length?capsShow.map(c=>{const r=c.r;return `<div class="row cap-row" onclick="openCap('${esc(r.id)}')"><div class="cl small"><b>${esc(r.clause||r.standard||'')}</b><br><span class="muted">${esc(r.severity||'')}</span></div><div class="t">${esc(r.description||'')}${r.repeat?' <span class="pill yellow">🔁 重複</span>':''}<small>${esc(r.standard||'')} · ${esc(r.category||'')} · ${esc(r.id)}</small></div><div class="own small">${esc(r.owner||'—')}</div><div class="due num small">${esc(r.dueDate||'—')}</div><div class="r">${pill(c.light,c.closed?(/waived/i.test(r.status)?'豁免':'已結案'):c.submitted?'已送出待審':c.days==null?'未定期限':fmtDays(c.days))}</div></div>`}).join(''):`<div class="empty">${CAPF==='open'?'✓ 沒有未結的缺失':'沒有資料'}</div>`}</div></div></section>`;
   /* 培訓 */
-  const cs=(TR.trainings||[]).filter(t=>t&&(t.nameZH||t.nameEN)&&t.months);let cat='',mx='';
+  const cs=(TR.trainings||[]).filter(t=>t&&(t.nameZH||t.nameEN)&&t.months).map(t=>({...t,months:ACR.planOf(t,T.year)}));let cat='',mx='';
   cs.forEach(t=>{if(t.category!==cat){cat=t.category;mx+=`<tr><td class="cat" colspan="13">${esc(cat||'')}</td></tr>`}
     mx+=`<tr><td class="n" onclick="openCourse(${+t.id})" title="${esc(t.nameEN||'')}">${esc(t.nameZH||t.nameEN)}</td>${Array.from({length:12},(_,i)=>{const m=i+1,c=+(t.months[m]||t.months[String(m)]||0),late=(c===1&&m<T.thisMonth);return `<td class="c s${c}${late?' late':''}" data-tip="${esc(t.nameZH||t.nameEN)}<br>${m} 月：${['沒排','計劃','已上','延後','取消'][c]}${late?'（過期未上）':''}">${['','計','✓','延','✕'][c]}</td>`}).join('')}</tr>`});
   h+=`<section id="s-train"><div class="h"><h2>🎓 培訓</h2><span class="sub">${T.year} 年・${T.courses} 門課・記錄到 ${esc(T.lastRecord||'—')}</span><span class="sp"></span><a class="ib noprint" style="text-decoration:none;display:inline-grid;place-items:center" href="vrt_training_v1.html">開培訓管理 →</a></div>
@@ -436,7 +436,7 @@ function openCourse(id){
   recs.sort((a,b)=>a.date<b.date?1:-1);const tot=recs.reduce((a,r)=>a+(+r.attendees||0),0);
   openD(`<h3>🎓 ${esc(t.nameZH||t.nameEN)}</h3><div class="small muted">${esc(t.nameEN||'')}</div>`,
   `<div class="card"><h4>課程</h4><dl class="kv">${kv('類別',esc(t.category||''))}${kv('頻率',esc(t.frequency||''))}${kv('講師',esc(t.trainer||''))}${kv('時數',esc(t.hours||''))}${kv('對象',esc(t.traineeZH||t.traineeEN||''),1)}${kv('備註',esc(t.remarks||''),1)}</dl></div>
-   <div class="card"><h4>${F.training.year} 年計劃</h4><table class="mx" style="min-width:0"><thead><tr>${Array.from({length:12},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody><tr>${Array.from({length:12},(_,i)=>{const c=+(t.months[i+1]||t.months[String(i+1)]||0);return `<td class="c s${c}">${['','計','✓','延','✕'][c]}</td>`}).join('')}</tr></tbody></table></div>
+   <div class="card"><h4>${F.training.year} 年計劃</h4><table class="mx" style="min-width:0"><thead><tr>${Array.from({length:12},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody><tr>${Array.from({length:12},(_,i)=>{const c=+(ACR.planOf(t,F.training.year)[i+1]||0);return `<td class="c s${c}">${['','計','✓','延','✕'][c]}</td>`}).join('')}</tr></tbody></table></div>
    <div class="card"><h4>上課記錄（${recs.length} 場・${tot} 人次）</h4>${recs.length?`<table class="tb"><thead><tr><th>日期</th><th>講師</th><th>對象</th><th class="r">人數</th></tr></thead><tbody>${recs.map(r=>`<tr><td class="num" style="white-space:nowrap">${esc(r.date)}<br><span class="small muted">${esc(r.time||'')}</span></td><td>${esc(r.trainer||'')}</td><td>${esc(r.participant||'')}</td><td class="r num"><b>${+r.attendees||0}</b></td></tr>`).join('')}</tbody></table>`:'<div class="muted small">今年還沒有這門課的上課記錄</div>'}</div>`)}
 async function openHist(id){openD('<h3>🗂 歷史報告</h3>','<div class="card empty">讀取中…</div>');try{const r=await post({action:'reportGet',id});if(!r.ok)throw Error(r.error);const x=r.report,f=x.facts||{},now=F;
   const cmp=(l,a,b)=>`<tr><td>${l}</td><td class="r num"><b>${a}</b></td><td class="r num">${b}</td><td class="r num">${typeof a==='number'&&typeof b==='number'&&a!==b?(b>a?'<span style="color:var(--crit-ink)">▲':'<span style="color:var(--good-ink)">▼')+Math.abs(b-a)+'</span>':'—'}</td></tr>`;

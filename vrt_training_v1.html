@@ -299,7 +299,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 @media(max-width:768px){.wrap{padding:11px 10px}.fg-2,.fg-3{grid-template-columns:1fr}.charts-row{grid-template-columns:1fr}.cmp-stats{grid-template-columns:1fr 1fr}}
 </style>
-<style id="ac-audit-back-style">.ac-audit-back-btn{position:fixed;right:10px;bottom:10px;z-index:2147483000;background:#17243c;color:#fff!important;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 12px;font:700 12px/1 Arial,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.28)}@media print{.ac-audit-back-btn{display:none!important}}</style><script src="assets/training_photos.js?v=1"></script><script src="assets/training_smartimport.js?v=4"></script>
+<style id="ac-audit-back-style">.ac-audit-back-btn{position:fixed;right:10px;bottom:10px;z-index:2147483000;background:#17243c;color:#fff!important;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 12px;font:700 12px/1 Arial,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.28)}@media print{.ac-audit-back-btn{display:none!important}}</style><script src="assets/training_origin.js?v=20270101.1"></script><script src="assets/training_photos.js?v=1"></script><script src="assets/training_smartimport.js?v=4"></script>
 <link rel="icon" type="image/svg+xml" href="psj-w-brand.svg?v=20261220.1">
 </head>
 <body>
@@ -316,7 +316,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 <div class="hdr" data-training-header>
   <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" focusable="false" data-psj-w style="display:inline-block;vertical-align:middle;flex:none"><circle cx="32" cy="32" r="29" fill="#14385c" stroke="#78a8cb" stroke-width="2"/><path d="M14.5 22.5 23.2 43 32 28.6 40.8 43 49.5 22.5" fill="none" stroke="#fff" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="hdr-info">
-    <a data-tr-audit-link href="vrt_prod_training_v1.html" style="font-size:11px;margin-right:8px;color:var(--accent)">🏭 生產／驗廠培訓 →</a><a id="tr-external-link" href="vrt_external_v1.html?from=hr" style="font-size:11px;margin-right:8px;color:var(--accent)">🤝 外部培訓・政府查驗 →</a><a data-tr-audit-link href="VRT_DCC_v2.html#mtgs" style="font-size:11px;margin-right:8px;color:var(--accent)">📨 會議紀錄 →</a><div class="hdr-title" id="ht">PSJ 人資培訓計劃系統</div>
+    <a id="tr-external-link" href="vrt_external_v1.html?from=hr" style="font-size:11px;margin-right:8px;color:var(--accent)">🤝 外部培訓・政府查驗 →</a><a data-tr-audit-link href="VRT_DCC_v2.html#mtgs" style="font-size:11px;margin-right:8px;color:var(--accent)">📨 會議紀錄 →</a><div class="hdr-title" id="ht">PSJ 人資培訓計劃系統</div>
     <div class="hdr-sub" id="hs">2026</div>
   </div>
   <div class="hdr-sp"></div>
@@ -3018,7 +3018,8 @@ const CURRENT_YEAR=2026; /* 月份計劃的起始年（固定）；不再跟著�
 
 (window.VRT3_READY||Promise.resolve()).then(function(){
 load();
-autoMarkPastPending();
+/* 2027-01-01：過月「計劃→延後」要等雲端抓回來才做（training_autosync 第一次同步後呼叫）。
+   以前一開頁就改，久沒開的手機會拿舊計劃把雲端的「已執行」蓋成「延後」。 */
 applyAuditBridge();
 rebuildDataLists();
 applyI18n();
@@ -3037,7 +3038,8 @@ if(_nyInp) _nyInp.value=trNowYear()+1;
 </script>
 <script src="assets/ac_tool_sync.js?v=5"></script>
 <script src="assets/ac_autosync.js?v=5"></script>
-<script src="assets/training_autosync.js?v=20261221.year1"></script>
+<script src="assets/training_autosync.js?v=20270101.1"></script>
+
 <script src="assets/training_signin_photo.js?v=20261217"></script>
 <a class="ac-audit-back-btn" href="ac_audit_platform_v1.html">← PSJ Audit</a><script>trReturnContext();</script><!-- VRT swipe-tabs：左右滑動（手指／滑鼠拖曳）切換分頁，只聽手勢、不改資料 -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js" defer></script>

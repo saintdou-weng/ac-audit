@@ -132,8 +132,11 @@ var ACR = (function () {
   }
   function courses(tr) { return arr(tr && tr.trainings).filter(function (t) { return t && (t.nameZH || t.nameEN) && t.months; }); }
   function cname(t) { return t.nameZH || t.nameEN || ''; }
+  /* 2027-01-01：年度計劃 2026 存在 months[1–12]，之後每一年在 months._years[年]；以前不分年份，1 月起會把 2026 的計劃當成 2027 */
+  function planOf(t, year) { var m = (t && t.months) || {}; return +year === 2026 ? m : ((m._years || {})[year] || {}); }
   function trainingFacts(tr, P, today) {
-    var cs = courses(tr), recs = (tr && tr.records) || {}, year = +P.from.slice(0, 4), tm = today.getFullYear() === year ? today.getMonth() + 1 : (today.getFullYear() > year ? 12 : 0);
+    var recs = (tr && tr.records) || {}, year = +P.from.slice(0, 4),
+      cs = courses(tr).map(function (t) { var o = {}; for (var k in t) o[k] = t[k]; o.months = planOf(t, year); return o; }), tm = today.getFullYear() === year ? today.getMonth() + 1 : (today.getFullYear() > year ? 12 : 0);
     var byMonth = [], m, i;
     for (m = 1; m <= 12; m++) {
       var o = { m: m, plan: 0, done: 0, post: 0, cancel: 0, wait: 0, sessions: 0, attendees: 0, hours: 0 };
@@ -385,6 +388,6 @@ var ACR = (function () {
     var recs = (tr && tr.records) || {}; Object.keys(recs).sort().reverse().forEach(function (m) { arr(recs[m]).forEach(function (r) { if (n < 12 && hit(r)) { n++; L.push('🎓 ' + esc(String(r.date).slice(0, 10)) + ' ' + esc(String(r.subject).slice(0, 40)) + '　' + (+r.attendees || 0) + ' 人'); } }); });
     return L.length ? '🔎 <b>「' + esc(q) + '」找到 ' + n + ' 筆</b>\n' + L.join('\n') : '🔎 找不到「' + esc(q) + '」';
   }
-  return { find: find, build: build, toTelegram: toTelegram, answer: answer, periodOf: periodOf, hoursOf: hoursOf, bar: bar, ymd: ymd, parse: parse, ICON: ICON, md: md, mdw: mdw, esc: esc };
+  return { planOf: planOf, trainingFacts: trainingFacts, find: find, build: build, toTelegram: toTelegram, answer: answer, periodOf: periodOf, hoursOf: hoursOf, bar: bar, ymd: ymd, parse: parse, ICON: ICON, md: md, mdw: mdw, esc: esc };
 })();
 if (typeof module !== 'undefined') module.exports = ACR;

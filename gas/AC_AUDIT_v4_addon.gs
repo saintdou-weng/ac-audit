@@ -55,28 +55,168 @@ function v4AfterMerge_(cloud, merged, reason, payload) {
     if (changed.length) entries.push({ mod: k, icon: V4_MOD_ICON[k] || '📄', text: v4ModName_(k) + ' 修改 ' + changed.length + ' 筆' + (changed.length <= 3 ? '：' + changed.map(nm).join('、') : ''), by: reason || '' });
     if (removed > 0) entries.push({ mod: k, icon: '🗑', text: v4ModName_(k) + ' 刪除 ' + removed + ' 筆', by: reason || '' });
   });
+  /* 生產培訓存在 tools（vrtp_tr／vrtp_rc）：有變也進異動，並同步 HRA、GASCheck */
+  try {
+    var pd = function (T, k) { var v = T[k] && T[k].data; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } } return v; };
+    if (ct.vrtp_rc || ct.vrtp_tr) {
+      var D = v4TrainChanges_({ trainings: pd(ct, 'vrtp_tr') || [], records: pd(ct, 'vrtp_rc') || {} }, { trainings: pd(tools, 'vrtp_tr') || [], records: pd(tools, 'vrtp_rc') || {} }), pe = v4TrainEntries_(D, '生產');
+      if (pe.length) { entries = entries.concat(pe); v4TrainQueue_('prod', D); }
+    }
+  } catch (te) { appendLog_('TRAIN_PROD_ERROR', te.message); }
   if (entries.length) v4FeedEntries_(merged, entries);
 }
-/* saveTrainingData_ 存檔後呼叫 */
+/* saveTrainingData_ 存檔後呼叫（人資培訓；網頁、系統自動、PPT 匯入都走這裡） */
 function v4TrainingDiff_(old, data) {
   if (!old) return;
-  var entries = [], oldRec = old.records || {}, newRec = data.records || {};
-  var months = {}; Object.keys(oldRec).forEach(function (m) { months[m] = 1; }); Object.keys(newRec).forEach(function (m) { months[m] = 1; });
-  function sig(r) { return [r.date, String(r.subject || '').toLowerCase().trim(), r.time].join('|'); }
-  Object.keys(months).sort().forEach(function (m) {
-    var o = {}, added = [], n = (newRec[m] || []); (oldRec[m] || []).forEach(function (r) { o[sig(r)] = 1; });
-    n.forEach(function (r) { if (!o[sig(r)]) added.push(r); });
-    var removed = (oldRec[m] || []).length + added.length - n.length;
-    if (added.length) entries.push({ mod: 'training', icon: '🎓', tr: { m: m, n: added.length, att: added.reduce(function (t, r) { return t + (Number(r.attendees) || 0); }, 0) }, text: '培訓記錄 ' + m + ' 新增 ' + added.length + ' 場' + (added.length <= 3 ? '：' + added.map(function (r) { return String(r.date).slice(5) + ' ' + String(r.subject).slice(0, 24) + '（' + (r.attendees || 0) + ' 人）'; }).join('、') : '') });
-    if (removed > 0) entries.push({ mod: 'training', icon: '🎓', text: '培訓記錄 ' + m + ' 移除 ' + removed + ' 場（重複或更正）' });
-  });
-  var oldT = {}, cells = 0, names = {}; (old.trainings || []).forEach(function (t) { oldT[t.id] = t; });
-  (data.trainings || []).forEach(function (t) { var b = oldT[t.id]; if (!b) return; for (var i = 1; i <= 12; i++) { var x = +((b.months || {})[i] || 0), y = +((t.months || {})[i] || 0); if (x !== y) { cells++; names[t.nameZH || t.nameEN] = 1; } } });
-  if (cells) entries.push({ mod: 'training', icon: '🎓', text: '培訓計劃表更新 ' + cells + ' 格（' + Object.keys(names).length + ' 門課的狀態）' });
-  var added = (data.trainings || []).length - (old.trainings || []).length;
-  if (added > 0) entries.push({ mod: 'training', icon: '🎓', text: '培訓計劃新增 ' + added + ' 門課' });
+  var D = v4TrainChanges_(old, data), entries = v4TrainEntries_(D, '');
   if (!entries.length) return;
   v4WithLock_(function () { var db = v4LoadDb_(); v4FeedEntries_(db, entries); v4SaveDb_(db); });
+  try { v4TrainQueue_('hr', D); } catch (e) { appendLog_('TRAIN_QUEUE_ERROR', e.message); }
+}
+/* 兩份培訓資料的差別：新增／修改／移除的場次、計劃格（每個年度都算）、新增課程 */
+function v4TrainChanges_(old, data) {
+  old = old || {}; data = data || {};
+  var D = { add: [], mod: [], del: 0, by: {}, cells: 0, years: {}, courses: [], newT: 0 }, R0 = old.records || {}, R1 = data.records || {}, ms = {};
+  Object.keys(R0).concat(Object.keys(R1)).forEach(function (m) { ms[m] = 1; });
+  function sig(r) { return [String(r.date || '').slice(0, 10), String(r.subject || '').toLowerCase().trim(), r.time || ''].join('|'); }
+  function body(r) { return [String(r.date || '').slice(0, 10), String(r.subject || '').trim(), r.time || '', r.trainer || '', r.dept || '', r.duration || '', r.participant || '', Number(r.attendees) || 0, Number(r.absences) || 0, r.remarks || '', (r.evidence || []).length].join('|'); }
+  Object.keys(ms).sort().forEach(function (m) {
+    var a = R0[m] || [], b = R1[m] || [], ids = {}, sg = {}, used = [], n = 0, att = 0;
+    a.forEach(function (r, i) { if (r.id) ids[String(r.id)] = i; var k = sig(r); (sg[k] = sg[k] || []).push(i); });
+    b.forEach(function (r) {
+      var i = r.id && ids[String(r.id)] !== undefined && !used[ids[String(r.id)]] ? ids[String(r.id)] : -1;
+      if (i < 0) (sg[sig(r)] || []).some(function (x) { if (!used[x]) { i = x; return true; } return false; });
+      var it = { d: String(r.date || m).slice(0, 10), s: String(r.subject || '').slice(0, 40), a: Number(r.attendees) || 0 };
+      if (i < 0) { D.add.push(it); n++; att += it.a; } else { used[i] = 1; if (body(a[i]) !== body(r)) D.mod.push(it); }
+    });
+    a.forEach(function (r, i) { if (!used[i]) D.del++; });
+    if (n) D.by[m] = { n: n, att: att };
+  });
+  var T0 = {}, names = {}; (old.trainings || []).forEach(function (t) { T0[t.id] = t; });
+  (data.trainings || []).forEach(function (t) {
+    var b = T0[t.id]; if (!b) { D.newT++; return; }
+    var ys = { 2026: 1 }; [b, t].forEach(function (x) { Object.keys(((x.months || {})._years) || {}).forEach(function (y) { ys[y] = 1; }); });
+    Object.keys(ys).forEach(function (y) { var p = ACR.planOf(b, y), q = ACR.planOf(t, y); for (var i = 1; i <= 12; i++) if ((+p[i] || 0) !== (+q[i] || 0)) { D.cells++; D.years[y] = (D.years[y] || 0) + 1; names[t.nameZH || t.nameEN] = 1; } });
+  });
+  D.courses = Object.keys(names);
+  return D;
+}
+function v4TrainEntries_(D, tag) {
+  var out = [], T = tag ? tag + ' ' : '';
+  Object.keys(D.by).sort().forEach(function (m) {
+    var L = D.add.filter(function (r) { return r.d.slice(0, 7) === m; }), b = D.by[m];
+    out.push({ mod: 'training', icon: tag ? '🏭' : '🎓', tr: tag ? null : { m: m, n: b.n, att: b.att }, text: T + '培訓記錄 ' + m + ' 新增 ' + b.n + ' 場' + (b.n <= 3 ? '：' + L.map(function (r) { return r.d.slice(5) + ' ' + r.s.slice(0, 24) + '（' + r.a + ' 人）'; }).join('、') : '') });
+  });
+  if (D.mod.length) out.push({ mod: 'training', icon: '✏️', text: T + '培訓記錄修改 ' + D.mod.length + ' 場' });
+  if (D.del) out.push({ mod: 'training', icon: '🗑', text: T + '培訓記錄移除 ' + D.del + ' 場（重複或更正）' });
+  if (D.cells) out.push({ mod: 'training', icon: '📋', text: T + '培訓計劃表更新 ' + D.cells + ' 格（' + D.courses.length + ' 門課的狀態）' });
+  if (D.newT) out.push({ mod: 'training', icon: '➕', text: T + '培訓計劃新增 ' + D.newT + ' 門課' });
+  return out;
+}
+
+/* ══ 培訓更新同步發到 HRA、GASCheck 群組（2027-01-01 Paul）══
+   「不管是從 HRA 或 GASCheck 更新 training，都會同步發出摘要，不管是系統或人為」；「其他驗廠資料集中在 Audit 就好」→ 卡片只有培訓。
+   資料有變 → 排進兩邊各自的待發清單 → 約 3 分鐘沒有新變動就發（連續存好幾筆合成一則）；失敗的那一邊留著，每小時再試。
+   經由 HRA、GASCheck 自己的 bot 發（呼叫各平台的 /exec），這裡不需要它們的 token。 */
+var V4_TRAIN_TO = {
+  hra: { url: 'https://script.google.com/macros/s/AKfycbya4jZG7YixRmumt9vKA-5Cv92jP8fi_o4toiU-8J2exQCYBhBsLOtN4kX9hoKqzp12/exec' },
+  gascheck: { url: 'https://script.google.com/macros/s/AKfycbzRsf_DuYJu0kXxqefR8qbLWhO7uz2flCY7jkPQQ73ZMwptcHDwrtJnhBQFwxG_EM3v/exec' }
+};
+var V4_TRAIN_PAGE = { hr: 'https://saintdou-weng.github.io/ac-audit/vrt_training_v1.html', prod: 'https://saintdou-weng.github.io/ac-audit/vrt_prod_training_v1.html' };
+function v4TrainPend_(t) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('V4_TRAIN_' + t) || '{}') || {}; } catch (e) { return {}; } }
+function v4TrainPut_(t, o) { var p = PropertiesService.getScriptProperties(); if (!o || !Object.keys(o).length) p.deleteProperty('V4_TRAIN_' + t); else p.setProperty('V4_TRAIN_' + t, JSON.stringify(o)); }
+function v4TrainMerge_(a, D) {
+  a = a || { add: [], n: 0, att: 0, mod: 0, del: 0, by: {}, cells: 0, years: {}, courses: [], newT: 0 };
+  a.add = D.add.concat(a.add).slice(0, 6); a.n += D.add.length; a.att += D.add.reduce(function (s, r) { return s + r.a; }, 0);
+  a.mod += D.mod.length; a.del += D.del; a.cells += D.cells; a.newT += D.newT;
+  Object.keys(D.by).forEach(function (m) { a.by[m] = (a.by[m] || 0) + D.by[m].n; });
+  Object.keys(D.years).forEach(function (y) { a.years[y] = (a.years[y] || 0) + D.years[y]; });
+  D.courses.forEach(function (c) { c = String(c).slice(0, 20); if (a.courses.indexOf(c) < 0 && a.courses.length < 6) a.courses.push(c); });
+  return a;
+}
+function v4TrainQueue_(kind, D) {
+  Object.keys(V4_TRAIN_TO).forEach(function (t) { var o = v4TrainPend_(t); o[kind] = v4TrainMerge_(o[kind], D); v4TrainPut_(t, o); });
+  PropertiesService.getScriptProperties().setProperty('V4_TRAIN_LAST', String(Date.now()));
+  v4TrainSchedule_();
+}
+function v4TrainSchedule_() {
+  try { if (!ScriptApp.getProjectTriggers().some(function (x) { return x.getHandlerFunction() === 'v4TrainTick'; })) ScriptApp.newTrigger('v4TrainTick').timeBased().after(3 * 60 * 1000).create(); }
+  catch (e) { appendLog_('TRAIN_TRIGGER_ERROR', e.message); } /* 建不起來也沒關係：每小時的排程會發 */
+}
+function v4TrainTick() {
+  ScriptApp.getProjectTriggers().forEach(function (x) { if (x.getHandlerFunction() === 'v4TrainTick') ScriptApp.deleteTrigger(x); });
+  if (Date.now() - Number(PropertiesService.getScriptProperties().getProperty('V4_TRAIN_LAST') || 0) < 100000) { v4TrainSchedule_(); return; }
+  v4TrainFlush_();
+}
+/* 週日和晚上不吵群組：留到下一個時段由每小時排程發 */
+function v4TrainQuiet_() { var H = Number(v4Fmt_(new Date(), 'H')); return Number(v4Fmt_(new Date(), 'u')) === 7 || H < 7 || H > 18; }
+function v4TrainFlush_(force) {
+  var out = {}; if (!force && v4TrainQuiet_()) return { quiet: true };
+  var has = Object.keys(V4_TRAIN_TO).filter(function (t) { return Object.keys(v4TrainPend_(t)).length; }); if (!has.length) return { none: true };
+  return v4WithLock_(function () {
+    var facts = null;
+    has.forEach(function (t) {
+      var o = v4TrainPend_(t); if (!Object.keys(o).length) return;
+      facts = facts || { hr: v4Training_(), prod: v4ProdTraining_() };
+      var r = v4TrainSend_(t, v4TrainCard_(t, o, facts)); out[t] = r.ok;
+      if (r.ok) { if (JSON.stringify(v4TrainPend_(t)) === JSON.stringify(o)) v4TrainPut_(t, null); else v4TrainSchedule_(); } else appendLog_('TRAIN_SEND_ERROR', t + ' ' + r.error);
+    });
+    return out;
+  });
+}
+function v4ProdTraining_() { var T = (v4LoadDb_().tools) || {}; function g(k) { var v = T[k] && T[k].data; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } } return v; } return { trainings: g('vrtp_tr') || [], records: g('vrtp_rc') || {} }; }
+function v4TrainSend_(t, text) {
+  try {
+    var portal = t === 'hra' ? 'https://saintdou-weng.github.io/ac-hra-portal/hra_portal_v2.html' : 'https://saintdou-weng.github.io/ac-gascheck/ac_gascheck_portal_v1.html';
+    var body = { action: 'telegram', type: 'notify', tool: 'training', module: 'training', messageType: 'summary', lang: 'both', parseMode: 'HTML', parse_mode: 'HTML', text: text,
+      buttons: [[{ text: '👥 HR training', url: V4_TRAIN_PAGE.hr + '?from=' + t }, { text: '🏭 Production', url: V4_TRAIN_PAGE.prod + '?from=' + t }], [{ text: '🏠 Main Portal', url: portal }]] };
+    var r = UrlFetchApp.fetch(V4_TRAIN_TO[t].url, { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify(body), muteHttpExceptions: true, followRedirects: true });
+    var j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) { return { ok: false, error: 'HTTP ' + r.getResponseCode() + ' not JSON' }; }
+    var d = j.data || {}, ok = j.ok === true && d.sent !== false && j.sent !== false;
+    return { ok: ok, error: ok ? '' : String(j.error || d.error || j.msg || 'not sent').slice(0, 160) };
+  } catch (e2) { return { ok: false, error: String(e2 && e2.message || e2).slice(0, 160) }; }
+}
+function v4TrainBar_(p) { var n = p == null ? 0 : Math.round(p / 20), c = p == null ? '⬜' : p >= 90 ? '🟩' : p >= 60 ? '🟨' : '🟥', o = ''; if (p > 0 && n < 1) n = 1; for (var i = 0; i < 5; i++) o += i < n ? c : '⬜'; return o; }
+function v4TrainCard_(t, o, facts) {
+  var E = ACR.esc, today = ACR.parse(v4Today_()), y = today.getFullYear(), m = today.getMonth() + 1, mm = y + '-' + (m < 10 ? '0' : '') + m;
+  var P = { from: mm + '-01', to: mm + '-28', kind: 'month' }, L = ['🎓 <b>培訓更新 Training update</b>｜' + v4Fmt_(new Date(), 'MM-dd HH:mm')];
+  [['hr', '👥 <b>人資培訓 HR</b>'], ['prod', '🏭 <b>生產培訓 Production</b>']].forEach(function (k) {
+    var c = o[k[0]], F; if (!c) return;
+    L.push('', k[1]);
+    if (c.n) {
+      L.push('➕ 新增 New <b>' + c.n + '</b> 場' + (c.att ? '｜' + c.att + ' 人次 pax' : ''));
+      c.add.slice(0, 5).forEach(function (r) { L.push('　• ' + E(r.d.slice(0, 4) === String(y) ? r.d.slice(5) : r.d) + ' ' + E(r.s) + (r.a ? '｜' + r.a + ' 人' : '')); });
+      if (c.n > Math.min(5, c.add.length)) L.push('　… 另 more ' + (c.n - Math.min(5, c.add.length)) + ' 場');
+      var old = Object.keys(c.by).filter(function (x) { return x < mm; }).sort(); if (old.length) L.push('🗂 補登 Back-filled：' + old.slice(-6).map(function (x) { return x + ' ＋' + c.by[x]; }).join('、') + (old.length > 6 ? ' …' : ''));
+    }
+    if (c.mod) L.push('✏️ 修改 Edited <b>' + c.mod + '</b> 場');
+    if (c.del) L.push('🗑 移除 Removed <b>' + c.del + '</b> 場');
+    if (c.newT) L.push('🆕 新課程 New courses <b>' + c.newT + '</b> 門');
+    if (c.cells) L.push('📋 計劃更新 Plan <b>' + c.cells + '</b> 格（' + Object.keys(c.years).sort().join('、') + '）：' + E(c.courses.slice(0, 3).join('、')) + (c.courses.length > 3 ? '…' : ''));
+    F = ACR.trainingFacts(facts[k[0]], P, today);
+    var mo = F.mo, due = mo.plan - mo.cancel, yp = 0, yd = 0; F.byMonth.forEach(function (x) { yp += x.plan - x.cancel; yd += x.done; });
+    if (!yp) L.push('⚪ ' + y + ' 年度計劃還沒填 Plan not set');
+    else {
+      L.push(m + ' 月 ' + v4TrainBar_(due ? mo.pct : null) + ' ' + (due ? mo.pct + '%｜' + mo.done + '/' + due + ' 門' : '沒有排課 none planned'));
+      var yy = Math.round(yd / yp * 100); L.push(y + ' 年 ' + v4TrainBar_(yy) + ' ' + yy + '%｜' + yd + '/' + yp + ' 門');
+    }
+    L.push('📝 ' + y + ' 累計 YTD｜' + F.ytd.sessions + ' 場｜' + F.ytd.attendees + ' 人次');
+  });
+  L.push('', '✅ 系統計算核對 Verified');
+  return L.join('\n');
+}
+/* 手動按「發送摘要」：原本只發 Audit 群組，現在 HRA、GASCheck 也一起發（同名函式以這一份為準） */
+function sendTrainingSummary_(data) {
+  var msg = buildTrainingSummaryMsg_(data), res = sendMessage_(CFG('GROUP_CHAT_ID'), msg, null);
+  if (!res || res.ok !== true) return jsonOut({ ok: false, status: 'error', error: telegramErrorMessage_(res), msg: telegramErrorMessage_(res), tg: res || null });
+  saveTrainingSummarySnapshot_(data); appendLog_('TRAINING_SUMMARY', data.month || '');
+  var prod = data.kind === 'prod' || /Production training/.test(String(data.monthLabel || '')), other = {}, d2 = {}, k; for (k in data) d2[k] = data[k];
+  d2.monthLabel = String(data.monthLabel || data.month || '').replace('生產／驗廠培訓', '生產培訓');
+  Object.keys(V4_TRAIN_TO).forEach(function (t) {
+    var tx = buildTrainingSummaryMsg_(d2).replace(/<a href="[^"]*">Open Training Dashboard<\/a>/, '<a href="' + V4_TRAIN_PAGE[prod ? 'prod' : 'hr'] + '?from=' + t + '">Open Training Dashboard</a>');
+    var r = v4TrainSend_(t, tx); other[t] = r.ok; if (!r.ok) appendLog_('TRAIN_SEND_ERROR', t + ' ' + r.error);
+  });
+  return jsonOut({ ok: true, status: 'ok', msg: 'Training summary sent', groups: other });
 }
 
 // ── 報告 ──
@@ -153,7 +293,7 @@ function v4Hourly_() {
     if (L.length) sendMessage_(CFG('GROUP_CHAT_ID'), '⏰ <b>AC Audit 今日提醒 Reminder｜' + today + '</b>\n' + L.join('\n'), v4Keyboard_());
   }
   /* 4) 資料更新通知：有新異動才發，一小時最多一則 */
-  if (H >= 7 && H <= 18) v4FlushPending_();
+  if (H >= 7 && H <= 18) { v4FlushPending_(); try { v4TrainFlush_(); } catch (tf) { appendLog_('TRAIN_FLUSH_ERROR', tf.message); } }
 }
 function v4FlushPending_() {
   var props = PropertiesService.getScriptProperties(), pend = [];
@@ -331,6 +471,7 @@ function v4Api_(action, d) {
   if (action === 'addRecord') return jsonOut(v4AddRecord_(d.key, d.rec || {}, d.by || 'web'));
   if (action === 'note') return jsonOut(v4Note_(d.text || '', d.period || '', d.by || 'web'));
   if (action === 'noteDone') return jsonOut(v4WithLock_(function () { var db = v4LoadDb_(); (db.notes || []).forEach(function (n) { if (n.id === d.id) n.done = true; }); v4SaveDb_(db); return { ok: true }; }));
+  if (action === 'trainStatus') { var q = {}; Object.keys(V4_TRAIN_TO).forEach(function (t) { var o = v4TrainPend_(t); q[t] = { waiting: Object.keys(o), preview: Object.keys(o).length ? v4TrainCard_(t, o, { hr: v4Training_(), prod: v4ProdTraining_() }) : '' }; }); return jsonOut({ ok: true, quiet: v4TrainQuiet_(), targets: q }); }
   if (action === 'flushUpdates') return jsonOut({ ok: true, sent: v4FlushPending_() });
   if (action === 'v4install') return jsonOut(v4Install_());
   if (action === 'v4status') { var p = PropertiesService.getScriptProperties(); return jsonOut({ ok: true, version: APP_VERSION, weekly: p.getProperty('V4_WEEKLY_SENT') || '', monthly: p.getProperty('V4_MONTHLY_SENT') || '', daily: p.getProperty('V4_DAILY_SENT') || '', pending: (function () { try { return JSON.parse(p.getProperty('V4_PENDING') || '[]').length; } catch (e) { return 0; } })(), triggers: ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }), lastIn: p.getProperty('AC_AUDIT_TG_LAST_IN') || '', lastError: p.getProperty('AC_AUDIT_TG_LAST_ERROR') || '' }); }

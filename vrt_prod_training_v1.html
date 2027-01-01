@@ -299,7 +299,7 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 @media(max-width:768px){.wrap{padding:11px 10px}.fg-2,.fg-3{grid-template-columns:1fr}.charts-row{grid-template-columns:1fr}.cmp-stats{grid-template-columns:1fr 1fr}}
 </style>
-<style id="ac-audit-back-style">.ac-audit-back-btn{position:fixed;right:10px;bottom:10px;z-index:2147483000;background:#17243c;color:#fff!important;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 12px;font:700 12px/1 Arial,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.28)}@media print{.ac-audit-back-btn{display:none!important}}</style><script src="assets/training_photos.js?v=1"></script><script src="assets/training_smartimport.js?v=4"></script>
+<style id="ac-audit-back-style">.ac-audit-back-btn{position:fixed;right:10px;bottom:10px;z-index:2147483000;background:#17243c;color:#fff!important;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 12px;font:700 12px/1 Arial,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.28)}@media print{.ac-audit-back-btn{display:none!important}}</style><script src="assets/training_origin.js?v=20270101.1"></script><script src="assets/training_photos.js?v=1"></script><script src="assets/training_smartimport.js?v=4"></script>
 <link rel="icon" type="image/svg+xml" href="psj-w-brand.svg?v=20261220.1">
 </head>
 <body>
@@ -313,10 +313,10 @@ hr.sep{border:none;border-top:1px dashed var(--border-light);margin:8px 0}
 <div class="ph" id="ph"><h2 id="ph-h2">PSJ 生產／驗廠培訓計劃</h2><p id="ph-p">PSJ · 2026</p></div>
 
 <!-- HEADER -->
-<div class="hdr">
+<div class="hdr" data-training-header>
   <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" focusable="false" data-psj-w style="display:inline-block;vertical-align:middle;flex:none"><circle cx="32" cy="32" r="29" fill="#14385c" stroke="#78a8cb" stroke-width="2"/><path d="M14.5 22.5 23.2 43 32 28.6 40.8 43 49.5 22.5" fill="none" stroke="#fff" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="hdr-info">
-    <a href="vrt_training_v1.html" style="font-size:11px;margin-right:8px;color:var(--accent)">👥 人資培訓 →</a><a href="vrt_external_v1.html?from=prod" style="font-size:11px;margin-right:8px;color:var(--accent)">🤝 外部培訓・政府查驗 →</a><div class="hdr-title" id="ht">PSJ 生產／驗廠培訓計劃</div>
+    <a href="vrt_external_v1.html?from=prod" style="font-size:11px;margin-right:8px;color:var(--accent)">🤝 外部培訓・政府查驗 →</a><div class="hdr-title" id="ht">PSJ 生產／驗廠培訓計劃</div>
     <div class="hdr-sub" id="hs">2026</div>
   </div>
   <div class="hdr-sp"></div>
@@ -1301,7 +1301,7 @@ function renderMatrix(){
       <td style="font-size:11px;color:var(--txt2)">${trainee(tr)||'—'}</td>
       <td style="text-align:center;font-size:10px;color:var(--muted)">${tr.frequency||'—'}</td>
       ${mc}
-      <td style="font-size:11px;color:var(--txt2)">${tr.remarks||''}</td>
+      <td style="font-size:11px;color:var(--txt2)">${trOriginNote(tr.remarks)}</td>
       <td class="c-act">
         <button class="btn btn-sm" onclick="openTraining(${tr.id})">✏</button>
         ${trOnlyIn(tr)?`<button class="btn btn-sm btn-d" onclick="doDelete('tr',${tr.id})">🗑</button>`:''}
@@ -1760,7 +1760,7 @@ function openRecord(id, preFillTrId){
     sv('r-part',r.participant||'');sv('r-att',r.attendees||0);sv('r-abs',r.absences||0);sv('r-rem',r.remarks||'');REC_EVIDENCE=Array.isArray(r.evidence)?r.evidence.slice():[];
   }else{
     ['r-subj','r-dept','r-trainer','r-time','r-dur','r-part','r-rem'].forEach(i=>sv(i,''));
-    sv('r-date',today);sv('r-att',0);sv('r-abs',0);REC_EVIDENCE=[];
+    const vk=`${VY()}-${String(S.month).padStart(2,'0')}`;sv('r-date',today.startsWith(vk+'-')?today:vk+'-01');sv('r-att',0);sv('r-abs',0);REC_EVIDENCE=[];
     // Pre-fill from plan if trId given
     if(preFillTrId){
       const tr=S.trainings.find(t=>t.id===parseInt(preFillTrId));
@@ -1813,6 +1813,7 @@ function saveRecord(){
     date:gv('r-date'),time:gv('r-time').trim(),duration:gv('r-dur').trim(),
     participant:gv('r-part').trim(),attendees:att,absences:abs,remarks:gv('r-rem').trim(),evidence:(REC_EVIDENCE||[]).slice()};
   const key=`${VY()}-${String(S.month).padStart(2,'0')}`;
+  if(!S.editR&&!data.date.startsWith(key+'-')){toast(LANG==='zh'?'培訓日期須屬於目前選取的年／月':'The date must match the selected year and month','warn');return;}
   if(!S.records[key]) S.records[key]=[];
   const dup=S.records[key].find(r=>r.id!==S.editR && r.subject===data.subject && (r.date||'')===(data.date||'') && (r.trainer||'')===(data.trainer||''));
   if(dup){toast(LANG!=='zh'?'Duplicate record blocked (same subject/date/trainer)':'已阻止重複記錄：相同課程＋日期＋講師','warn');return;}
@@ -2775,7 +2776,6 @@ function autoMarkPastPending(){
 const CURRENT_YEAR=2026; /* 月份計劃的起始年（固定）；不再跟著裝置設定變，免得每台看到的年度不同 */
 
 load();
-autoMarkPastPending();
 applyAuditBridge();
 rebuildDataLists();
 applyI18n();
@@ -2789,10 +2789,11 @@ renderPills();
 const _nyInp=document.getElementById('new-year-inp');
 if(_nyInp) _nyInp.value=trNowYear()+1;
 setInterval(function(){try{var c=getCfg(),x=window.ACAuto&&ACAuto.state();if(x&&x.state==='ok'&&x.last&&c.needsSync&&x.last>(c._dirtyAt||0)){setCfg({needsSync:false,lastSyncP:new Date(x.last).toLocaleString('zh-TW',{hour12:false}).slice(0,16)});updSyncBadge()}}catch(e){}},5000);
-if(window.VRTP_READY)VRTP_READY.then(function(){window.__VRTP_OK=true;try{load();autoMarkPastPending();applyAuditBridge();rebuildDataLists();renderActive();updSyncBadge()}catch(e){console.warn(e)}});
+if(window.VRTP_READY)VRTP_READY.then(function(){window.__VRTP_OK=true;try{load();applyAuditBridge();rebuildDataLists();renderActive();updSyncBadge()}catch(e){console.warn(e)}});
 </script>
 <script src="assets/ac_tool_sync.js?v=5"></script>
-<script src="assets/ac_autosync.js?v=4"></script>
+<script src="assets/ac_autosync.js?v=5"></script>
+
 
 <a class="ac-audit-back-btn" href="ac_audit_platform_v1.html">← PSJ Audit</a><!-- VRT swipe-tabs：左右滑動（手指／滑鼠拖曳）切換分頁，只聽手勢、不改資料 -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js" defer></script>
@@ -2878,7 +2879,7 @@ const HB='assets/materials/VRT_training_handbook_v4.html';
 const BUILT=[
  {_k:'B|p_wse',cat:'audit',ic:'📋',zh:'WSE 技術驗廠：生產部門要準備什麼',en:'WSE technical audit: what production must prepare',kh:'សវនកម្ម WSE៖ ផលិតកម្មត្រូវត្រៀមអ្វី',desc:['22 章、68 項裡生產負責的部分；SOP、紀錄當下填、PPM／試產／尺寸、KPI。','The production share of the 22 sections / 68 items: SOPs, real-time records, PPM / pilot / size set, KPIs.',''],page:'assets/materials/prod_audit_lessons.html#wse',date:'2026-11',type:'HTML'},
  {_k:'B|p_needle',cat:'safety',ic:'🪡',zh:'斷針、利器與金屬探測',en:'Broken needles, sharp tools & metal detection',kh:'ម្ជុលបាក់ ឧបករណ៍មុត និងម៉ាស៊ីនរកដែក',desc:['以舊換新、碎片找齊、利器綁繩登記、禁用折斷刀片、探測器每 2 小時測試、紅箱調查。','Old-for-new, all fragments, tied & logged tools, no snap-off blades, 2-hourly detector tests, red-box checks.',''],page:'assets/materials/prod_audit_lessons.html#needle',date:'2026-11',type:'HTML'},
- {_k:'B|p_snap',cat:'safety',ic:'🔘',zh:'金屬附件拉力測試與 SPC',en:'Metal trims: pull test & SPC',kh:'ឡេវដែក៖ ការសាកល្បងទាញ និង SPC',desc:['首件拉力、每小時測試記數值、SPC 趨勢、每單留樣條、附件機校正（WSE 第 68 項）。','First-piece and hourly pull tests with values, SPC trend, strip per order, machine calibration (WSE item 68).',''],page:'assets/materials/prod_audit_lessons.html#snap',date:'2026-11',type:'HTML'},
+ {_k:'B|p_snap',cat:'safety',ic:'🔘',zh:'金屬附件拉力測試與 SPC',en:'Metal trims: pull test & SPC',kh:'ឡេវដែក៖ ការសាកល្បងទាញ និង SPC',desc:['首件拉力、每小時測試記數值、SPC 趨勢、每單留樣條、附件機校正。','First-piece and hourly pull tests with values, SPC trend, strip per order, machine calibration.',''],page:'assets/materials/prod_audit_lessons.html#snap',date:'2026-11',type:'HTML'},
  {_k:'B|p_trace',cat:'quality',ic:'🔎',zh:'2 小時追溯與不合格品隔離',en:'2-hour traceability & nonconforming goods',kh:'ការតាមដាន ២ ម៉ោង និងផលិតផលខុសស្តង់ដារ',desc:['裁片標籤（含缸號）、不混缸、日報對 PO、紅牌紅區、異常報告與改善。','Bundle tickets with dye lot, no mixed lots, daily reports by PO, red tag / area, anomaly reports.',''],page:'assets/materials/prod_audit_lessons.html#trace',date:'2026-11',type:'HTML'},
  {_k:'B|p_iqc',cat:'warehouse',ic:'🧵',zh:'布料輔料進料檢驗與倉儲',en:'Fabric & trim inspection and storage',kh:'ការត្រួតពិនិត្យក្រណាត់ និងឃ្លាំង',desc:['4 分制抽 10%、每缸色卡、輔料對樣、FIFO、濕度紀錄、不合格隔離。','4-point on 10% of rolls, shade bands, trims vs samples, FIFO, humidity log, quarantine.',''],page:'assets/materials/prod_audit_lessons.html#iqc',date:'2026-11',type:'HTML'},
  {_k:'B|p_cut',cat:'process',ic:'✂️',zh:'裁剪管控',en:'Cutting control',kh:'ការត្រួតពិនិត្យការកាត់',desc:['核對馬克版本／布幅／缸號、鋪布、第一刀量測、裁片編號分捆、用布對帳。','Check marker / width / lot, spreading, first-cut measurement, numbering & bundling, usage reconciliation.',''],page:'assets/materials/prod_audit_lessons.html#cut',date:'2026-11',type:'HTML'},
@@ -2916,13 +2917,13 @@ function card(x){const user=!x._b,c=MCAT[x.cat]||MCAT.other,vu=viewUrl(x),du=dlU
  return `<div class="lc"${x.hidden?' style="opacity:.55"':''}><div class="lc-hdr"><span class="lc-num" style="font-size:18px;background:transparent">${user?icon(x):x.ic}</span><div class="lc-ttl"><div class="lc-zh">${esc(nm(x))}${x._o&&!x.hidden?' <span style="font-size:10px;color:#2563eb">✏</span>':''}</div><div class="lc-en">${esc(T3(c[0],c[1],c[2]))}${x.date?' · '+esc(x.date):''}${x.type?' · '+esc(x.type):''}${x.size?' · '+(x.size/1048576).toFixed(1)+' MB':''}</div></div></div>${d?`<div class="lc-outline">${esc(d)}</div>`:''}
  <div class="lc-ft"><span class="type-i">${x.page?T3('平台頁面','Platform page','ទំព័រ'):T3('點了直接看','Tap to view','ចុចដើម្បីមើល')}</span><div style="display:flex;gap:4px;flex-wrap:wrap">${x.hidden?`<button class="btn btn-sm btn-p" onclick="matUnhide('${k}')">↩ ${T3('恢復','Restore','ស្តារ')}</button>`:`${vu?`<button class="btn btn-sm btn-p" onclick="matView('${k}')">👁 ${T3('看','View','មើល')}</button>`:''}${du?`<a class="btn btn-sm" href="${esc(du)}" download target="_blank" rel="noopener" onclick="matDLmark('${k}')" title="${dl?T3('已下載過','Downloaded','បានទាញយក'):''}">${dl?'✔':'⬇'}</a>`:''}<button class="btn btn-sm" title="${T3('編輯','Edit','កែ')}" onclick="matEdit('${k}')">✏</button>${x.page&&!x.driveId&&x._b?'':`<button class="btn btn-sm" title="${T3('換新檔','Replace file','ប្តូរឯកសារ')}" onclick="matReplace('${k}')">🔁</button>`}${x._o&&!x.hidden?`<button class="btn btn-sm" title="${T3('還原內建','Reset to built-in','ស្តារ')}" onclick="matReset('${k}')">↺</button>`:''}<button class="btn btn-sm btn-d" title="${T3('刪除','Delete','លុប')}" onclick="matDel('${k}')">🗑</button>`}</div></div></div>`}
 window.renderMaterials=function(){const box=document.getElementById('tab-materials');if(!box)return;const q=MQ.toLowerCase();
- const all=allItems(),nh=all.filter(x=>x.hidden).length;
+ const all=allItems().filter(trOriginMat),nh=all.filter(x=>x.hidden).length;
  const list=all.filter(x=>(SHOWHID?x.hidden:!x.hidden)&&(MF==='All'||x.cat===MF)&&(!q||[nm(x),x.zh,x.en,x.kh,x.name,ds(x)].join(' ').toLowerCase().includes(q)));
- box.innerHTML=`<div class="tbr"><div class="flt"><button class="fb${MF==='All'?' on':''}" onclick="matF('All')">${T3('全部','All','ទាំងអស់')}</button>${Object.keys(MCAT).map(k=>`<button class="fb${MF===k?' on':''}" onclick="matF('${k}')">${esc(T3(MCAT[k][0],MCAT[k][1],MCAT[k][2]))}</button>`).join('')}${nh?`<button class="fb${SHOWHID?' on':''}" onclick="matHid()">🙈 ${T3('已刪除／隱藏','Deleted / hidden','បានលាក់')} ${nh}</button>`:''}</div>
+ box.innerHTML=`<div class="tbr"><div class="flt"><button class="fb${MF==='All'?' on':''}" onclick="matF('All')">${T3('全部','All','ទាំងអស់')}</button>${Object.keys(MCAT).filter(k=>trOriginMat({cat:k})).map(k=>`<button class="fb${MF===k?' on':''}" onclick="matF('${k}')">${esc(T3(MCAT[k][0],MCAT[k][1],MCAT[k][2]))}</button>`).join('')}${nh?`<button class="fb${SHOWHID?' on':''}" onclick="matHid()">🙈 ${T3('已刪除／隱藏','Deleted / hidden','បានលាក់')} ${nh}</button>`:''}</div>
  <div class="tbr-r" style="flex-wrap:wrap"><input id="mat-q" placeholder="🔍 ${T3('搜尋','Search','ស្វែងរក')}" value="${esc(MQ)}" oninput="matQ(this.value)" style="border:1px solid var(--border);border-radius:8px;padding:6px 9px;width:130px"><button class="btn" onclick="matDLall()">⬇ ${T3('下載全部','Download all','ទាញយកទាំងអស់')}</button><button class="btn" onclick="matExport()">⬇ Excel</button><button class="btn" onclick="document.getElementById('mat-imp').click()">⬆ ${T3('匯入清單','Import list','នាំចូល')}</button><button class="btn" onclick="matLink()">🔗 ${T3('加網址','Add link','បន្ថែមតំណ')}</button><button class="btn btn-p" onclick="document.getElementById('mat-file').click()">＋ ${T3('上傳檔案','Upload files','ផ្ទុកឯកសារ')}</button></div></div>
  <input type="file" id="mat-file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.doc,.docx,.ppt,.pptx,.html,.htm" onchange="matFiles(this.files)"><input type="file" id="mat-rep" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.doc,.docx,.ppt,.pptx,.html,.htm" onchange="matFiles(this.files,window._matRep)"><input type="file" id="mat-imp" hidden accept=".json,.xlsx,.xls,.csv" onchange="matImport(this.files[0])">
  <div id="mat-drop" style="border:2px dashed #9cc9b1;border-radius:12px;background:#f3faf6;padding:14px;text-align:center;color:#3f6f56;font-size:13px;margin:4px 0 10px;cursor:pointer" onclick="document.getElementById('mat-file').click()">🧠 <b>${T3('智慧匯入','Smart import','នាំចូលឆ្លាតវៃ')}</b>：${T3('把 PDF、圖片、Excel、Word、PPT 拖進來（手機按這裡選檔）→ 背景自動上傳、自動分類，大家點了直接看，不用登入。同一個檔不會重複上傳；中斷了下次打開會從沒傳完的繼續。','Drop PDF, images, Excel, Word or PPT here (tap on phone) → uploaded in the background and sorted; everyone can open it without signing in. The same file is never uploaded twice; if interrupted, it continues with the remaining files next time.','ទាញ PDF រូបភាព Excel Word PPT មកទីនេះ')}<div id="mat-prog" style="font-size:12px;margin-top:4px"></div></div>
- <div style="font-size:12px;color:var(--txt2);margin:2px 0 10px">${T3('給車縫、裁剪、QC、倉庫、機修、包裝上課用：WSE 技術驗廠、斷針金屬、扣子拉力、追溯、進料檢驗、裁剪、GRS、包裝、職安，共 9 課（中英柬，附小考）。驗廠前用「WSE 68 項準備追蹤」檢查。','For sewing, cutting, QC, warehouse, maintenance and packing: 9 lessons – WSE audit, needles & metal, snap pull tests, traceability, incoming inspection, cutting, GRS, packing, safety (CN/EN/KM with quizzes). Before an audit use the WSE 68-item tracker.','')}</div>
+ <div data-tr-audit-text style="font-size:12px;color:var(--txt2);margin:2px 0 10px">${T3('給車縫、裁剪、QC、倉庫、機修、包裝上課用：WSE 技術驗廠、斷針金屬、扣子拉力、追溯、進料檢驗、裁剪、GRS、包裝、職安，共 9 課（中英柬，附小考）。驗廠前用「WSE 68 項準備追蹤」檢查。','For sewing, cutting, QC, warehouse, maintenance and packing: 9 lessons – WSE audit, needles & metal, snap pull tests, traceability, incoming inspection, cutting, GRS, packing, safety (CN/EN/KM with quizzes). Before an audit use the WSE 68-item tracker.','')}</div>
  <div class="lib-grid">${list.map(card).join('')||`<div style="text-align:center;padding:30px;color:var(--muted);grid-column:1/-1">—</div>`}</div>`;
  const dz=document.getElementById('mat-drop');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.background='#e3f4ea'}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.background='#f3faf6'}));dz.addEventListener('drop',e=>matFiles(e.dataTransfer.files));
  qStatus()};
@@ -3018,7 +3019,7 @@ window.matImport=async f=>{if(!f)return;try{let rows=[];if(/\.json$/i.test(f.nam
   M[kk]=Object.assign({},M[kk]||{},{_k:kk,name,cat:MCAT[r.cat||r.Category]?(r.cat||r.Category):guessCat(name),desc:r.desc||r.Description||'',date:String(r.date||r.Date||''),type:r.type||r.Type||'',driveId:r.driveId||r.DriveId||'',url,mime:r.mime||'',hidden:hid,updatedAt:NOW()})});
  putM(M);renderMaterials();toast(T3('匯入','Imported','នាំចូល')+` +${n} · ${T3('更新','updated','កែ')} ${u}`,'ok')}catch(e){toast(e.message,'err')}document.getElementById('mat-imp').value=''};
 getM();
-(window.VRTP_READY||Promise.resolve()).then(function(){if(window.ACAuto&&window.ACTS){try{ACAuto.init({keys:['vrtp_tr','vrtp_rc','vrtp_lb','vrtp_opts',K],by:'prod_training',badge:false,onPull:function(){try{load()}catch(e){} try{renderActive()}catch(e){} if(S.tab==='materials')renderMaterials()}})}catch(e){console.warn('[mat] autosync',e)}}});
+(window.VRTP_READY||Promise.resolve()).then(function(){if(window.ACAuto&&window.ACTS){try{ACAuto.init({keys:['vrtp_tr','vrtp_rc','vrtp_lb','vrtp_opts',K],by:'prod_training',badge:false,onState:function(s){if(s==='ok'&&!window.__vrtpMarked){window.__vrtpMarked=1;setTimeout(function(){try{autoMarkPastPending();renderActive()}catch(e){}},300)}},onPull:function(){try{load()}catch(e){} try{renderActive()}catch(e){} if(S.tab==='materials')renderMaterials()}})}catch(e){console.warn('[mat] autosync',e)}}});
 if((location.hash||'')==='#materials'){setTimeout(()=>{try{goTab('materials')}catch(e){}},300)}
 /* 上次沒傳完的：頁面打開 3 秒後自動繼續 */
 setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
@@ -3084,5 +3085,19 @@ setTimeout(()=>{qAll().then(a=>{if(a.length)matPump()})},3000);
 })();
 </script>
 <script src="https://saintdou-weng.github.io/ac-hra-portal/shared/row-keynote.js?v=44" defer></script>
-</body>
+<style id="training-mobile-header-fix">
+@media(max-width:700px){
+.hdr[data-training-header]{height:auto!important;min-height:0!important;padding:6px 10px!important;display:grid!important;grid-template-columns:34px minmax(0,1fr) auto!important;gap:5px 8px!important;align-items:center!important;overflow:hidden!important}
+.hdr[data-training-header] .hdr-info{min-width:0;grid-column:2/-1;grid-row:1;line-height:1.2}
+.hdr[data-training-header] .logo{grid-row:1;grid-column:1}
+.hdr[data-training-header] .hdr-info a{display:inline-block;font-size:10px!important;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:anywhere;margin-bottom:2px}
+.hdr[data-training-header] .hdr-title{font-size:12px!important;white-space:normal!important;word-break:normal!important}
+.hdr[data-training-header] .hdr-sub{display:none}
+.hdr[data-training-header] .hdr-sp{display:none}
+.hdr[data-training-header] .sync-badge{grid-row:2;grid-column:1/3;min-width:0;max-width:100%;width:max-content!important;padding:3px 7px!important;white-space:nowrap;overflow:hidden}
+.hdr[data-training-header] .sync-time{font-size:9px!important}
+.hdr[data-training-header] .lang-grp{grid-row:2;grid-column:3;display:flex;flex-wrap:nowrap;gap:3px;min-width:0}
+.hdr[data-training-header] .lb{white-space:nowrap!important;min-width:0!important;padding:4px 6px!important}
+}
+</style></body>
 </html>
